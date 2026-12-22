@@ -1,0 +1,12 @@
+*
+!README.md
+!LICENSE
+!pyproject.toml
+!src/
+!src/**
+!SimplestEquation/
+!SimplestEquation/Kernel/
+!SimplestEquation/Kernel/**
+!SimplestEquation/PacletInfo.wl
+**/__pycache__/
+**/*.pyc
