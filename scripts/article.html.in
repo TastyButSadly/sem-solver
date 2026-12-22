@@ -4,100 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEM Solver | A symbolic implementation of the simplest equation method</title>
-<meta name="description" content="How SEM Solver constructs exact solutions of nonlinear differential equations. The simplest equation method, symbolic coefficient matching and three applications to nonlinear waves.">
+<meta name="description" content="How SEM Solver constructs exact solutions of nonlinear differential equations. The simplest equation method, symbolic coefficient matching and an application to nonlinear waves.">
+<link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main>
 <header>
-<h1>SEM Solver</h1>
-<p>A symbolic implementation of the simplest equation method</p>
-<a href="https://github.com/TastyButSadly/sem-solver">Source code and documentation</a>
+<h1>SEM Solver: A Symbolic Implementation of the Simplest Equation Method</h1>
+<nav aria-label="Project resources">
+<a href="https://github.com/TastyButSadly/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
+<a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Documentation</a>
+<a href="https://github.com/TastyButSadly/sem-solver/tree/main/examples"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h5"/></svg>Examples</a>
+<a href="https://hub.docker.com/r/flash003/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Docker Hub</a>
+</nav>
 </header>
-
-<section class="abstract">
-<h2>Abstract</h2>
-<p>Which nonlinear waves can a given equation support, and under what conditions do they exist? An exact solution can relate a wave’s speed to its amplitude, identify a transition from a periodic wave to a solitary pulse, or provide a reference for testing a numerical scheme. Finding such solutions often requires repeating a long symbolic calculation for each proposed form of the wave.</p>
-<p>We present SEM Solver, an open-source Wolfram Language package for constructing exact solutions of nonlinear ordinary differential equations and travelling-wave reductions of partial differential equations. The package implements N. A. Kudryashov’s simplest equation method. Its central design choice is to let researchers specify the auxiliary differential equation and the proposed form of the solution independently. We show how changing just one of these inputs can reveal an additional family of solutions.</p>
+<main>
+<section class="intro">
+<p>SEM Solver finds exact solutions of nonlinear ordinary differential equations and travelling waves of nonlinear PDEs. It derives the conditions under which a solution exists and checks the resulting formula by substitution.</p>
+<p>For a researcher studying nonlinear waves, an exact solution can reveal how a wave’s speed depends on its amplitude or provide a reference for testing a numerical model. SEM Solver automates the symbolic calculations needed to explore these questions.</p>
 </section>
-
 <section id="method">
 <h2>The simplest equation method</h2>
-<p>The starting point is a differential equation of lower order whose general solution is known. Kudryashov calls this the <em>simplest equation</em>. The idea is to express a particular solution of the original equation in terms of that known solution, leaving a finite number of coefficients undetermined. Substitution then reduces the search for these coefficients to a system of algebraic equations.</p>
-<p>To see why this works, consider a travelling wave @@u(x,t)=y(z)@@ with @@z=x-C_0t@@. Here @@C_0@@ is the wave speed. Substitution into the PDE gives an ordinary differential equation for the profile @@y@@. Suppose we choose the Riccati equation</p>
-$$q'=1-q^2.$$
-<p>One solution is @@q(z)=\tanh(z-z_0)@@, where @@z_0@@ is an arbitrary translation. We look for a profile of the form</p>
-$$y(z)=a_0+a_1q(z)+a_2q(z)^2.$$
-<p>This trial expression is the <em>ansatz</em>. Its degree is usually suggested by balancing the most singular terms of the profile equation. The Riccati equation lets us calculate derivatives without expanding any hyperbolic functions. For instance,</p>
-$$y'=(a_1+2a_2q)(1-q^2).$$
-<p>Every further derivative is again a polynomial in @@q@@. Substitution into a polynomial profile equation therefore gives an identity of the form</p>
-$$b_0+b_1q+\cdots+b_Mq^M=0.$$
-<p>Since a nonconstant @@q@@ takes infinitely many values, each coefficient must vanish. Solving these equations determines the admissible values of the unknowns and may also impose conditions on the wave speed or other physical parameters. Substituting the known function @@q(z)@@ gives an explicit profile to check in the original equation.</p>
+<p>N. A. Kudryashov’s method starts with a simpler differential equation whose general solution is known. The idea is to express the unknown solution in terms of this known function, leaving a few coefficients to determine.</p>
+<p>For example, choose the Riccati equation and a quadratic trial expression, called an <em>ansatz</em>.</p>
+$$q'=1-q^2,\qquad u=a_0+a_1q+a_2q^2.$$
+<p>The first equation lets us replace every derivative of @@q@@ with a polynomial in @@q@@. Substitution into the original polynomial differential equation then gives a polynomial identity. Matching coefficients reduces the search for an exact solution to solving a finite system of algebraic equations.</p>
 </section>
-
-<section id="contribution">
-<h2>What SEM Solver contributes</h2>
-<p>A polynomial in a hyperbolic tangent is a useful starting point, but it restricts which waves the calculation can find. An elliptic auxiliary equation may admit periodic profiles. A different problem may require a derivative or a quotient in the ansatz. Each change alters the differentiation rules, the algebraic system and potentially the domain of the answer.</p>
-<p>SEM Solver separates these choices. The researcher supplies the target equation, the auxiliary dynamics and the ansatz. The package rewrites the auxiliary dynamics as a first-order system and uses the chain rule to differentiate the ansatz. For example, a second-order auxiliary equation becomes a system for the two variables @@q@@ and @@q'@@. The same procedure handles polynomial and rational expressions, higher-order auxiliary equations and relations of the form @@(q')^2=P(q)@@.</p>
-<p>This makes controlled comparisons possible. One can keep the ansatz fixed and vary the auxiliary equation, or keep the auxiliary equation fixed and change how its solution enters the profile. The following calculations illustrate both experiments.</p>
-</section>
-
 <section id="examples">
-<h2>From a solitary pulse to periodic waves</h2>
-<p>Consider the stationary nonlinear Schrödinger equation obtained for a wave of the form @@\psi(x,t)=u(x)e^{it}@@,</p>
+<h2>One equation, different wave families</h2>
+<p>SEM Solver lets you choose the auxiliary equation and the ansatz independently. This makes it possible to change one assumption at a time and see which solutions become accessible.</p>
+<p>Consider a stationary nonlinear Schrödinger wave satisfying</p>
 $$u''-u+2u^3=0.$$
-<p>We keep the ansatz @@u=a_0+a_1q@@ fixed. Following the solitary-wave construction of Kutukov and Kudryashov, we first take @@(q')^2=q^2-q^4@@. In the second calculation we add a constant @@E@@ to the right-hand side,</p>
+<p>Keep the same ansatz @@u=a_0+a_1q@@ and introduce a constant @@E@@ in the auxiliary equation,</p>
 $$(q')^2=E+q^2-q^4.$$
-<p>For a nonconstant solution, differentiation gives @@q''=q-2q^3@@ in both calculations. Consequently, both yield the same coefficient conditions @@a_0=0@@ and @@a_1=\pm1@@. What changes is the set of trajectories available to the auxiliary function.</p>
-<p>When @@E=0@@, a positive solitary solution is</p>
-!!u(z)=\operatorname{sech}(z-z_0).!!
-<p>For @@-1/4&lt;E&lt;0@@ the solution oscillates between two positive turning points. The package returns an elliptic expression in Weierstrass form. A positive representative can be written using the Jacobi elliptic function @@\operatorname{dn}@@,</p>
-!!u(z)=\frac{1}{\sqrt{2-m}}\operatorname{dn}\left(\frac{z-z_0}{\sqrt{2-m}}\mid m\right).!!
-$$E=\frac{m-1}{(2-m)^2},\qquad 0&lt;m&lt;1.$$
-<p>As @@m@@ approaches one, the period grows without bound and the periodic profile tends to the solitary pulse.</p>
+<p>With @@E=0@@, we obtain the solitary pulse @@u(z)=\operatorname{sech}(z-z_0)@@. Allowing @@-1/4&lt;E&lt;0@@ gives a family of positive periodic waves. The coefficients stay the same in both calculations. The extra freedom comes entirely from the auxiliary equation.</p>
 </section>
-
 <section>
-<h2>When the choice of ansatz matters</h2>
-<p>Now keep the auxiliary equation fixed. For the once-integrated travelling-wave equation of Sharma, Tasso and Olver,</p>
-$$u''+3uu'+u^3-cu-A=0,$$
-<p>choose the linear auxiliary equation @@q'''=cq'+Aq@@. An affine ansatz @@u=a_0+a_1q@@ leaves a term @@a_1q''@@ in the residual. No other term cancels it for arbitrary initial values of @@q''@@. Thus this ansatz cannot give an identity for the full auxiliary family when @@a_1\ne0@@.</p>
-<p>Instead, supply a logarithmic derivative,</p>
-!!u=\frac{q'}{q},\qquad q\ne0.!!
-<p>Substitution combines all the nonlinear terms into a single quotient,</p>
-$$u''+3uu'+u^3-cu-A=\frac{q'''-cq'-Aq}{q}.$$
-<p>The numerator vanishes by the auxiliary equation. Every solution of that linear equation now gives a profile on intervals where @@q@@ is nonzero. The change in representation is enough to make the construction work.</p>
+<h2>Using SEM Solver</h2>
+<p>Inspect the coefficient equations in Mathematica, compare solution families in Python or use the local browser interface to export a derivation to LaTeX. An MCP server exposes the same solver to AI assistants.</p>
+<p>All interfaces use the Wolfram Language kernel. Symbolic calculations require an activated Wolfram Engine or Mathematica 14 or later.</p>
+<a class="start" href="https://github.com/TastyButSadly/sem-solver#quick-start">Quick start</a>
 </section>
-
-<section>
-<h2>Parameter conditions for KdV–Burgers waves</h2>
-<p>For the Korteweg–de Vries–Burgers equation,</p>
-$$u_t+u u_x-\mu u_{xx}+u_{xxx}=0,$$
-<p>we can ask a different question. Which combinations of dissipation, wave speed and integration constant admit a quadratic Riccati profile? With @@z=x-C_0t@@, one integration gives</p>
-$$y''-\mu y'+\frac{y^2}{2}-C_0y+C_1=0.$$
-<p>Balancing @@y''@@ against @@y^2@@ suggests a double pole. We therefore take</p>
-$$Y'=p_0-Y^2,\qquad y=A_0+A_1Y+A_2Y^2.$$
-<p>The coefficient of @@Y^4@@ is @@6A_2+A_2^2/2@@. On the quadratic branch this fixes @@A_2=-12@@. The coefficient of @@Y^3@@ then gives @@A_1=-12\mu/5@@. For @@\mu\ne0@@ the remaining equations determine @@p_0=\mu^2/100@@ and constrain the wave parameters,</p>
-$$625C_0^2=1250C_1+36\mu^4.$$
-<p>Writing @@w=z-z_0@@, we obtain the profile</p>
-!!y(z)=C_0+\frac{3\mu^2}{25}\left[2-\left(1+\tanh\frac{\mu w}{10}\right)^2\right].!!
-<p>The parameter relation is part of the solution. Choosing @@C_0@@ and @@\mu@@ fixes @@C_1@@ on this branch. At @@\mu=0@@, the equation that fixed @@p_0@@ disappears. The coefficient system then admits a family with @@C_0^2-2C_1=16p_0^2@@, including the rational profile @@y=C_0-12/w^2@@ at @@p_0=0@@.</p>
-</section>
-
-<section>
-<h2>Verification and scope</h2>
-<p>SEM Solver differentiates each reconstructed expression and substitutes it into the target and auxiliary equations. The result records the formula, parameter relations, excluded values and any unresolved calculations. For example, the check for the logarithmic derivative above requires @@q\ne0@@. A vanishing residual alone does not establish that the permitted domain is nonempty.</p>
-<p>We compared Riccati, quartic and cubic auxiliary equations across fourteen inputs, giving 42 symbolic problems. These comparisons test how a particular construction behaves. A successful calculation establishes a family of solutions within the chosen ansatz. Other families can exist, and a failed search does not prove that the differential equation has no exact solution.</p>
-</section>
-
-<section>
-<h2>Software</h2>
-<p>The Wolfram Language package exposes the intermediate derivatives, coefficient equations and solution branches. Researchers can inspect them in Mathematica, call the same kernel from Python or a local browser interface, and export a derivation to LaTeX. Symbolic calculations require an activated Wolfram Engine or Mathematica 14 or later.</p>
-</section>
-<footer>
-<h2>Selected references</h2>
-<p>N. A. Kudryashov (2005). Simplest equation method to look for exact solutions of nonlinear differential equations. <i>Chaos, Solitons &amp; Fractals</i> 24, 1217–1231.</p>
-<p>N. A. Kudryashov and N. B. Loguinova (2008). Extended simplest equation method for nonlinear differential equations. <i>Applied Mathematics and Computation</i> 205, 396–402.</p>
-<p>A. A. Kutukov and N. A. Kudryashov (2020). Automation of the construction of the soliton solutions of nonlinear Schrödinger-type equations. <i>Journal of Physics: Conference Series</i> 1686, 012034.</p>
-</footer>
 </main></body></html>
