@@ -1,0 +1,25 @@
+# SEM Solver
+
+Find exact solutions of nonlinear ordinary differential equations and traveling waves of partial differential equations using N. A. Kudryashov's simplest equation method. Inspect parameter conditions, check candidates by substitution and export the derivation to LaTeX.
+
+[Explore an interactive KdV solution](https://tastybutsadly.github.io/sem-solver/#example) · [Documentation](https://github.com/TastyButSadly/sem-solver#quick-start) · [Source code](https://github.com/TastyButSadly/sem-solver)
+
+## Installation
+
+Use Python 3.10 or later. Symbolic calculations require a separately installed and activated **Wolfram Engine or Mathematica 14+** with WolframScript available on your PATH. The Python package includes the Wolfram Language paclet and bridge.
+
+```bash
+python -m pip install simplest-equation
+sem examples
+sem doctor
+```
+
+## Verify a solution
+
+Run the built-in example to check whether the hyperbolic tangent solves the nonlinear phi-four equation.
+
+```bash
+sem examples verify-tanh
+```
+
+Use `sem web` to open the local workspace or `sem mcp` to run the stdio MCP server. See the [user guide](https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md) for input syntax, MCP configuration and troubleshooting.
