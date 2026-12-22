@@ -72,7 +72,8 @@ $$y_{zzzz}+\sigma y_{zzz}+y_{zz}+(ay-C_0)y_z=0.$$
 !!y=A_0+A_1Y+A_2Y^2+\frac{120}{a}Y^3.!!
 <p>The remaining coefficients are</p>
 $$A_0=\frac{608C_0+\sigma(56+6080p_0-13\sigma^2)}{608a},$$
-$$A_1=-\frac{15(\sigma^2+608p_0-16)}{76a},\qquad A_2=-\frac{15\sigma}{a}.$$
+$$A_1=-\frac{15(\sigma^2+608p_0-16)}{76a},$$
+$$A_2=-\frac{15\sigma}{a}.$$
 <p>For @@p_0&gt;0@@ one may take @@Y=\sqrt{p_0}\tanh(\sqrt{p_0}w)@@. For @@p_0&lt;0@@ the corresponding trigonometric expression is @@Y=-\sqrt{-p_0}\tan(\sqrt{-p_0}w)@@.</p>
 <p>The coefficient system restricts the dispersion parameter @@\sigma@@ and the Riccati parameter @@p_0@@ simultaneously. Each row gives the admissible pairs for this branch.</p>
 <table><caption>Parameter conditions for profile 1</caption>
