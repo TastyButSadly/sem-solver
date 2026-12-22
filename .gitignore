@@ -1,0 +1,11 @@
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+*.paclet
+*.mx
+*.log
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/

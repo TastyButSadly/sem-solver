@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simplest-equation"
+version = "0.0.0"  # Unreleased source build
+description = "Exact solutions of nonlinear ODEs/PDEs by Kudryashov's simplest-equation method: Python library, CLI, MCP server for AI assistants and a local web page (Wolfram Engine backend)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "SEM project contributors" }]
+keywords = ["simplest equation method", "nonlinear PDE", "exact solutions", "traveling waves", "Wolfram", "MCP", "symbolic computation"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
+dependencies = []   # deliberately none: the only external requirement is Wolfram Engine
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.urls]
+Repository = "https://github.com/TastyButSadly/sem-solver"
+Issues = "https://github.com/TastyButSadly/sem-solver/issues"
+
+[project.scripts]
+sem = "simplest_equation.cli:main"
+simplest-equation-mcp = "simplest_equation.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/simplest_equation"]
+
+# One source of truth: the paclet in /SimplestEquation is copied into the wheel.
+[tool.hatch.build.targets.wheel.force-include]
+"SimplestEquation/Kernel" = "simplest_equation/_wolfram/SimplestEquation/Kernel"
+"SimplestEquation/PacletInfo.wl" = "simplest_equation/_wolfram/SimplestEquation/PacletInfo.wl"
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src",
+  "/SimplestEquation/Kernel",
+  "/SimplestEquation/PacletInfo.wl",
+  "/tests",
+  "/examples",
+  "/scripts/install.ps1",
+  "/scripts/install.sh",
+  "/docs/user-guide.md",
+  "/docs/wolfram-guide.md",
+  "/docs/assets/kdv.png",
+  "/README.md",
+  "/LICENSE",
+  "/CONTRIBUTING.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["wolfram: needs an activated Wolfram Engine (skipped automatically if absent)"]
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]

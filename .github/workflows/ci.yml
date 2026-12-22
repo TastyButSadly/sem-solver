@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python package & unit tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and dev tools
+        run: python -m pip install --disable-pip-version-check -e ".[dev]" build
+      - name: Lint with ruff
+        run: ruff check src tests
+      - name: Run unit tests (no Wolfram required)
+        run: pytest -m "not wolfram" -v
+      - name: Build wheel and sdist
+        run: python -m build
+
+  wolfram:
+    # Keep licensed machines off public and pull request builds.
+    if: github.event.repository.private && github.event_name != 'pull_request'
+    name: Wolfram tests
+    runs-on: [self-hosted, windows, wolfram]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python package
+        shell: powershell
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - name: Run Kernel tests
+        shell: powershell
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run-wolfram.ps1 -File scripts/test-new-core.wls
+      - name: Run Python/Wolfram integration tests
+        shell: powershell
+        run: pytest -m wolfram -v
+
+  build:
+    name: Build and install paclet
+    needs: wolfram
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    runs-on: [self-hosted, windows, wolfram]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build paclet
+        shell: powershell
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run-wolfram.ps1 -File scripts/build-new-core.wls
+      - name: Test installed paclet
+        shell: powershell
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run-wolfram.ps1 -File scripts/test-new-installed.wls

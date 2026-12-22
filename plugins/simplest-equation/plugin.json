@@ -1,0 +1,11 @@
+{
+  "name": "simplest-equation",
+  "displayName": "Simplest Equation Method (SEM)",
+  "version": "0.0.0",
+  "description": "Exact symbolic solver for nonlinear PDEs and ODEs via N.A. Kudryashov's Simplest Equation Method, with MCP tools and modular Kudryashov-style LaTeX export.",
+  "suggestedPrompts": [
+    "Solve the parametric KdV-Burgers PDE via the Riccati simplest equation and export clean LaTeX.",
+    "Run pole balance and suggest ansatzes for u'''' + sigma*u''' + u'' - c0*u' + a*u*u' == 0.",
+    "Verify whether a candidate tanh/Weierstrass solution satisfies my ODE and parameter conditions."
+  ]
+}

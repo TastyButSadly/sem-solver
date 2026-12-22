@@ -1,0 +1,10 @@
+* text=auto
+*.wl text eol=lf
+*.wls text eol=lf
+*.wlt text eol=lf
+*.md text eol=lf
+*.pdf binary
+*.nb binary
+*.wxf binary
+deploy/** text eol=lf
+scripts/*.sh text eol=lf
