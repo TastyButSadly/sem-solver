@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEM Solver — Exact solutions of nonlinear differential equations</title>
+<meta name="description" content="Find exact solutions of nonlinear ODEs and traveling waves of PDEs. Explore a KdV derivation and use the solver in Wolfram Language, Python or an AI agent.">
+<meta property="og:image" content="https://tastybutsadly.github.io/sem-solver/assets/kdv.png">
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="#top"><svg width="40" height="32" viewBox="0 0 40 32" aria-hidden="true"><path d="M1 22 Q8 21 13 10 T24 11 T39 10 M1 26 Q8 25 13 14 T24 15 T39 14 M1 30 Q8 29 13 18 T24 19 T39 18" fill="none" stroke="currentColor" stroke-width="2"/></svg>SEM Solver</a>
+<a class="about" href="#about">About</a><a href="#method">Method</a><a href="#example">Example</a><a href="#install">Install</a><a href="https://github.com/TastyButSadly/sem-solver">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero wrap">
+<div><h1>Exact solutions for nonlinear equations</h1>
+<p>Find closed-form solutions of nonlinear ODEs and traveling waves of PDEs. See which parameters make them work and check each formula by substitution.</p>
+<div class="links"><a class="button" href="#example">Explore a solution</a><a href="#install">Install SEM Solver</a></div></div>
+<figure><svg id="art" role="img" aria-label="Successive profiles of a modified KdV breather" viewBox="0 0 640 410"></svg>
+<figcaption>Modified KdV breather <span>33 time slices</span></figcaption></figure>
+</section>
+<section class="light" id="method"><div class="wrap pair">
+<h2>How the method works</h2>
+<div><p>Suppose you know the general solution of a simpler differential equation. Can you use it to build a solution of a harder one?</p>
+<p>In <a href="https://arxiv.org/abs/nlin/0406007">N. A. Kudryashov’s simplest equation method</a>, you choose an expression for the unknown solution in terms of that simpler one. Substituting it into the original equation turns the search for its coefficients into an algebra problem.</p>
+<p>SEM Solver lets you vary the auxiliary equation and the expression independently. It records parameter conditions, excluded values and unfinished calculations. A successful check establishes a particular solution within that choice. Other families may exist.</p></div>
+</div></section>
+<section id="example" class="wrap">
+<h2>What sets a solitary wave’s speed?</h2>
+<p class="intro">Change the inverse width <i>k</i> or the background level <i>b</i>. The wave below follows the exact Korteweg–de Vries solution derived alongside it.</p>
+<div class="demo">
+<div class="plot">
+<div class="math">u(x,t) = b + 2k² sech²(k(x − ct))</div>
+<svg viewBox="0 0 500 238" id="plot" role="img" aria-label="Solitary wave at time zero"></svg>
+<label for="width">Inverse width <output id="k"></output></label>
+<input id="width" type="range" min="0.5" max="1.5" step="0.05" value="1">
+<label for="level">Background <output id="b"></output></label>
+<input id="level" type="range" min="-0.5" max="0.5" step="0.05" value="0">
+<div class="result"><span>Speed &nbsp; c = 6b + 4k²</span><output id="speed" aria-live="polite"></output></div>
+<button id="reset">Reset parameters</button>
+</div>
+<div class="steps">
+<details open><summary>Reduce the PDE to an ODE</summary>
+<div class="math">u<sub>t</sub> + 6u u<sub>x</sub> + u<sub>xxx</sub> = 0</div>
+<p>Set u(x,t) = U(z) with z = x − ct. Integrate once with respect to z, keeping the integration constant A.</p>
+<div class="math">U″ − cU + 3U² + A = 0</div></details>
+<details><summary>Choose a simpler equation</summary><p>Balancing U″ with U² gives a double pole. A Riccati solution q has simple poles, so try a quadratic expression.</p>
+<div class="math">q′ = k(1 − q²)<br>U = a₀ + a₁q + a₂q²</div>
+<p>For k &gt; 0, choose the regular branch q = tanh(kz) centered at z = 0.</p></details>
+<details><summary>Match the coefficients</summary><p>Replace each derivative by k(1 − q²) d/dq. The coefficients of q⁴ and q³ must vanish.</p>
+<div class="math">3a₂(2k² + a₂) = 0<br>2a₁(k² + 3a₂) = 0</div>
+<p>On the quadratic branch, a₂ = −2k² and a₁ = 0. The remaining equations give 6a₀ = c + 8k² and 12A = c² − 16k⁴. The background is b = a₀ − 2k².</p></details>
+<details><summary>Check the solution</summary><p>Write w = U − b. Differentiating the squared hyperbolic secant gives w″ = 4k²w − 3w². Substitution into the original PDE leaves</p>
+<div class="math">(4k² + 6b − c) w′ = 0.</div>
+<p>Thus c = 6b + 4k² works for any real b and positive k. At zero background, doubling the inverse width quadruples the speed.</p></details>
+<p class="note">This browser example evaluates a derived formula. It runs without a Wolfram license.</p>
+<a href="https://github.com/TastyButSadly/sem-solver/blob/main/examples/kdv.wls">View the Wolfram calculation ↗</a>
+</div></div></section>
+<section class="light" id="install"><div class="wrap pair">
+<div><h2>Run SEM Solver</h2><p>For symbolic calculations, activate <a href="https://www.wolfram.com/engine/">Wolfram Engine</a> or Mathematica 14+ and check that WolframScript runs in your terminal.</p></div>
+<div id="options">
+<div class="choices"><button aria-pressed="true">Python</button><button aria-pressed="false">Wolfram</button><button aria-pressed="false">AI agent</button><button aria-pressed="false">Docker</button></div>
+<article><p>Use an active Python 3.10+ virtual environment. Check the installation, then verify the hyperbolic tangent solution.</p>
+<pre>python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
+sem doctor
+sem examples verify-tanh</pre></article>
+<article hidden><p>In Mathematica, choose the extracted <a href="https://github.com/TastyButSadly/sem-solver/archive/refs/heads/main.zip">project folder</a>. Load the paclet and run the wave calculation without Python.</p>
+<pre>root = SystemDialogInput["Directory"];
+PacletDirectoryLoad[FileNameJoin[{root, "SimplestEquation"}]];
+Needs["SimplestEquation`"];
+Get[FileNameJoin[{root, "examples", "kdv.wls"}]]</pre></article>
+<article hidden><p>Paste this into an MCP-capable coding agent with terminal access on your computer.</p>
+<pre>Install SEM Solver from https://github.com/TastyButSadly/sem-solver.git in a persistent folder. Follow Agent setup in docs/user-guide.md to connect the local MCP server to this app. Keep existing servers, test the connection and report any Wolfram activation issues.</pre></article>
+<article hidden><p>Download the Linux AMD64 image and list the bundled examples. To solve equations, supply an activated Linux Wolfram runtime inside the container.</p>
+<pre>curl -fLO https://github.com/TastyButSadly/sem-solver/releases/download/downloads/sem-solver-linux-amd64.tar.gz
+docker load -i sem-solver-linux-amd64.tar.gz
+docker run --rm sem-solver:local examples</pre></article>
+<button id="copy">Copy to clipboard</button></div>
+</div></section>
+<section class="wrap pair" id="about"><h2>About the project</h2><div><p>We built SEM Solver to study how the choice of auxiliary equation changes the solutions a researcher can find. For example, retaining an integration constant in the auxiliary equation for a stationary Schrödinger wave lets us explore periodic profiles alongside the solitary pulse.</p>
+<p>Our Wolfram Language kernel handles the algebra. The Python API, local browser workspace, command line and MCP server all use that same kernel. You can inspect the intermediate equations and export a derivation to LaTeX.</p>
+<p>Have an equation with a known solution? <a href="https://github.com/TastyButSadly/sem-solver/blob/main/CONTRIBUTING.md">Contribute a test case</a> or <a href="https://github.com/TastyButSadly/sem-solver/issues">report a problem</a>.</p></div></section>
+</main>
+<footer><div class="wrap"><span>SEM Solver</span><a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md">User guide</a><a href="https://github.com/TastyButSadly/sem-solver/blob/main/LICENSE">MIT license</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

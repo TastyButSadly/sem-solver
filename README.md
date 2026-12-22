@@ -12,7 +12,7 @@ The solver automates the algebra behind **N. A. Kudryashov’s Simplest Equation
 
 The `SimplestEquation` paclet performs the symbolic calculations in **Wolfram Language**. Use it directly in Mathematica or work through the Python API, command line, local browser interface or MCP server.
 
-[Quick start](#quick-start) · [Install with an AI agent](#install-with-an-ai-agent) · [User guide](docs/user-guide.md) · [Wolfram Language](docs/wolfram-guide.md) · [Worked example](#4-worked-example-from-nonlinear-pde-to-exact-formula) · [Contributing](CONTRIBUTING.md)
+[Interactive example](https://tastybutsadly.github.io/sem-solver/#example) · [Quick start](#quick-start) · [Install with an AI agent](#install-with-an-ai-agent) · [User guide](docs/user-guide.md) · [Wolfram Language](docs/wolfram-guide.md) · [Worked example](#4-worked-example-from-nonlinear-pde-to-exact-formula) · [Contributing](CONTRIBUTING.md)
 
 ## The idea behind the method
 
@@ -36,6 +36,28 @@ Verify the connection and tell me if Wolfram needs activation.
 ```
 
 [Try the MCP tools](#65-ai-assistants-via-mcp) once your agent has connected.
+
+### Python package
+
+In an active Python 3.10+ virtual environment, install the [prebuilt wheel](https://github.com/TastyButSadly/sem-solver/releases/tag/downloads) directly from GitHub.
+
+```bash
+python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
+sem doctor
+sem examples verify-tanh
+```
+
+### Docker
+
+Load the Linux AMD64 image and list the examples. The [downloads page](https://github.com/TastyButSadly/sem-solver/releases/tag/downloads) includes SHA256 checksums.
+
+```bash
+curl -fLO https://github.com/TastyButSadly/sem-solver/releases/download/downloads/sem-solver-linux-amd64.tar.gz
+docker load -i sem-solver-linux-amd64.tar.gz
+docker run --rm sem-solver:local examples
+```
+
+The image includes the Python CLI, paclet and MCP server. Symbolic calculations require a compatible Linux Wolfram installation and activation inside the container. A host installation alone does not provide them.
 
 ### Install manually
 
