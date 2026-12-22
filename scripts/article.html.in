@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEM Solver | A symbolic implementation of the simplest equation method</title>
-<meta name="description" content="How SEM Solver constructs exact solutions of nonlinear differential equations. The simplest equation method, symbolic coefficient matching and an application to nonlinear waves.">
+<meta name="description" content="How SEM Solver constructs exact solutions of nonlinear differential equations. The simplest equation method, symbolic coefficient matching and exact travelling waves of the KdV–Burgers equation.">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
@@ -20,24 +20,39 @@
 </header>
 <main>
 <section class="intro">
-<p>SEM Solver finds exact solutions of nonlinear ordinary differential equations and travelling waves of nonlinear PDEs. It derives the conditions under which a solution exists and checks the resulting formula by substitution.</p>
-<p>For a researcher studying nonlinear waves, an exact solution can reveal how a wave’s speed depends on its amplitude or provide a reference for testing a numerical model. SEM Solver automates the symbolic calculations needed to explore these questions.</p>
+<p>SEM Solver finds exact solutions of nonlinear differential equations. Where a numerical simulation approximates a wave for a chosen set of parameters, a single formula can describe an entire family of waves.</p>
+<p>For example, what happens to the height of a wave front when dissipation doubles? For the KdV–Burgers front below, the jump between its two limiting levels quadruples. You can read that result directly from the solution, without running a new simulation for each parameter value.</p>
+<p>The package handles nonlinear ordinary differential equations and travelling-wave reductions of PDEs. It derives the conditions under which each formula holds and checks the solution by symbolic substitution. You can use these solutions to study limiting cases or measure the error of a numerical approximation.</p>
 </section>
 <section id="method">
 <h2>The simplest equation method</h2>
 <p>N. A. Kudryashov’s method starts with a simpler differential equation whose general solution is known. The idea is to express the unknown solution in terms of this known function, leaving a few coefficients to determine.</p>
 <p>For example, choose the Riccati equation and a quadratic trial expression, called an <em>ansatz</em>.</p>
-$$q'=1-q^2,\qquad u=a_0+a_1q+a_2q^2.$$
-<p>The first equation lets us replace every derivative of @@q@@ with a polynomial in @@q@@. Substitution into the original polynomial differential equation then gives a polynomial identity. Matching coefficients reduces the search for an exact solution to solving a finite system of algebraic equations.</p>
+$$q'=p-q^2,\qquad u=a_0+a_1q+a_2q^2.$$
+<p>For @@p=1@@, one solution is @@q(z)=\tanh z@@. The auxiliary equation lets us replace every derivative of @@q@@ with a polynomial in @@q@@. Substitution into the original polynomial differential equation then gives a polynomial identity. Matching coefficients reduces the search for an exact solution to solving a finite system of algebraic equations.</p>
 </section>
 <section id="examples">
-<h2>One equation, different wave families</h2>
-<p>SEM Solver lets you choose the auxiliary equation and the ansatz independently. This makes it possible to change one assumption at a time and see which solutions become accessible.</p>
-<p>Consider a stationary nonlinear Schrödinger wave satisfying</p>
-$$u''-u+2u^3=0.$$
-<p>Keep the same ansatz @@u=a_0+a_1q@@ and introduce a constant @@E@@ in the auxiliary equation,</p>
-$$(q')^2=E+q^2-q^4.$$
-<p>With @@E=0@@, we obtain the solitary pulse @@u(z)=\operatorname{sech}(z-z_0)@@. Allowing @@-1/4&lt;E&lt;0@@ gives a family of positive periodic waves. The coefficients stay the same in both calculations. The extra freedom comes entirely from the auxiliary equation.</p>
+<h2>KdV–Burgers waves from three simplest equations</h2>
+<p>SEM Solver lets you choose the auxiliary equation and the ansatz independently. To see why that matters, consider the same Korteweg–de Vries–Burgers equation in three different constructions.</p>
+$$u_t+u u_x-\mu u_{xx}+u_{xxx}=0.$$
+<p>Write @@u(x,t)=y(z)@@ with @@z=x-C_0t@@. Integrating once gives the profile equation</p>
+$$y''-\mu y'+\frac{y^2}{2}-C_0y+C_1=0.$$
+<p>Here @@C_0@@ is the wave speed and @@C_1@@ is an integration constant. In the formulas below, @@w=z-z_0@@ allows an arbitrary translation.</p>
+<h3>Riccati equation · A travelling front</h3>
+<p>For @@q'=p-q^2@@ and a quadratic ansatz, coefficient matching gives @@p=\mu^2/100@@ when @@\mu\ne0@@. One exact solution is</p>
+$$y=C_0+\frac{3\mu^2}{25}\left[2-\left(1+\tanh\frac{\mu w}{10}\right)^2\right].$$
+<p>This branch requires @@625C_0^2=1250C_1+36\mu^4@@. At the two ends of the wave, the hyperbolic tangent approaches opposite signs. The absolute difference between the limiting levels is therefore <strong>@@12\mu^2/25@@</strong>. Along this branch, doubling @@\mu@@ halves the characteristic width and multiplies the jump by four.</p>
+<h3>Quartic equation · A solitary pulse</h3>
+<p>Keep the quadratic ansatz and change the auxiliary equation to</p>
+$$(q')^2=q^4+p_2q^2+p_1q+p_0.$$
+<p>When @@p_1=0@@ and @@p_0=p_2^2/4@@, the right-hand side is a perfect square. One choice of sign gives @@q'=-p_2/2-q^2@@, so the Riccati profiles reappear. For example, with @@\mu=0@@ and @@k=\sqrt{-p_2/2}&gt;0@@, we obtain the solitary pulse</p>
+$$y=C_0-4k^2+12k^2\operatorname{sech}^2(kw),$$
+<p>where @@C_0^2-2C_1=16k^4@@. Its peak rises @@12k^2@@ above the background. The nondegenerate quartic also admits the elliptic family below when @@g_2^3\ne27g_3^2@@.</p>
+<h3>Cubic equation · Elliptic and rational waves</h3>
+<p>For @@\mu=0@@, choose @@ (q')^2=4q^3-g_2q-g_3@@. The auxiliary function now has double poles, so an affine expression @@y=A_0+A_1q@@ suffices. The result is a family in terms of the Weierstrass elliptic function,</p>
+$$y=C_0-12\wp(w;g_2,g_3),$$
+<p>with @@g_2=(C_0^2-2C_1)/12@@ and @@g_3@@ free. At @@g_2=g_3=0@@, the elliptic expression reduces to the rational wave @@y=C_0-12/w^2@@, valid away from @@w=0@@.</p>
+<p>These constructions overlap. Comparing their parameter conditions shows when two different auxiliary equations describe the same wave and when a new family becomes available.</p>
 </section>
 <section>
 <h2>Using SEM Solver</h2>
