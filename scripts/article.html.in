@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEM Solver | Exact travelling waves by the simplest equation method</title>
+<meta name="description" content="A symbolic implementation of Kudryashov’s simplest equation method. Travelling-wave reductions, coefficient equations and exact profiles for the KdV–Burgers and Kuramoto–Sivashinsky equations.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<main>
+<header>
+<h1>SEM Solver</h1>
+<p>Exact travelling waves by the simplest equation method</p>
+<nav><a href="#method">Method</a> <a href="#benchmark">Benchmark</a> <a href="#examples">Examples</a> <a href="#installation">Installation</a> <a href="https://github.com/TastyButSadly/sem-solver">GitHub</a></nav>
+</header>
+<p>SEM Solver is an open-source implementation of <a href="https://doi.org/10.1016/j.chaos.2004.09.109">N. A. Kudryashov’s simplest equation method</a> for nonlinear ordinary differential equations and travelling-wave reductions of partial differential equations. The symbolic calculations run in Wolfram Language.</p>
+<p>The package lets us study how the choice of a simpler equation affects the solutions we can construct. For a fixed nonlinear equation we can compare different representations, derive the restrictions on the parameters and check each reconstructed profile by substitution.</p>
+<section id="method">
+<h2>The simplest equation method</h2>
+<p>Suppose we know the general solution @@Y(z)@@ of a lower-order equation. We seek a particular solution of the original equation in terms of @@Y@@, with coefficients to be determined. For example, take</p>
+$$Y_z=p_0-Y^2,\qquad y=A_0+A_1Y+A_2Y^2.$$
+<p>Every derivative of @@y@@ can now be written as a polynomial in @@Y@@ by applying the operator</p>
+$$D=(p_0-Y^2)\frac{d}{dY}.$$
+<p>Substitution into the original equation gives a polynomial identity. Equating the coefficients of each power of @@Y@@ to zero reduces the differential problem to a system of algebraic equations. The unknowns include the coefficients of the ansatz and, when necessary, parameters of the original and auxiliary equations.</p>
+</section>
+<section id="benchmark">
+<h2>Benchmark design</h2>
+<p>The benchmark contains seven PDEs and seven ODEs. For each of the 14 inputs we consider three simplest equations, giving 42 symbolic problems. Three further control problems have prescribed solutions. The numbering below follows the benchmark.</p>
+<p>For a PDE we set @@u(x,t)=y(z)@@, where @@z=x-C_0t@@. The pole order of @@y@@ determines which terms to include in the ansatz. In the Riccati and quartic cases the auxiliary function has simple poles. In the cubic case its poles are double, so the same balance leads to a different expression.</p>
+<table>
+<caption>Ansatz for each pole order of @@y@@</caption>
+<thead><tr><th>Order</th><th>Riccati (15) or quartic (16)</th><th>Cubic (17)</th></tr></thead>
+<tbody><tr><td>1</td><td>@@A_0+A_1q@@</td><td>@@A_0+Lq_z/q@@</td></tr>
+<tr><td>2</td><td>@@A_0+A_1q+A_2q^2@@</td><td>@@A_0+A_1q@@</td></tr>
+<tr><td>3</td><td>@@A_0+A_1q+A_2q^2+A_3q^3@@</td><td>@@A_0+A_1q+Lq_z@@</td></tr></tbody></table>
+<p>Here @@q@@ denotes the auxiliary function. We write @@w=z-z_0@@ for an arbitrary translation. Each formula is valid subject to its stated conditions, away from poles and zeros of denominators.</p>
+</section>
+<section id="examples">
+<h2>Equations (1) and (8) · KdV–Burgers</h2>
+$$u_{xxx}-\mu u_{xx}+u u_x+u_t=0.$$
+<p>The travelling-wave substitution followed by one integration gives</p>
+$$y_{zz}-\mu y_z+\frac{y^2}{2}-C_0y+C_1=0.$$
+<p>Balancing @@y_{zz}@@ with @@y^2@@ gives a double pole. We can now compare three constructions for the same reduced equation.</p>
+<h3>1.1. Riccati equation (15)</h3>
+$$Y_z=p_0-Y^2,\qquad y=A_0+A_1Y+A_2Y^2.$$
+<p>The coefficient of @@Y^4@@ is @@6A_2+A_2^2/2@@. On the quadratic branch this fixes @@A_2=-12@@. The coefficient of @@Y^3@@ then gives @@A_1=-12\mu/5@@.</p>
+<p>For @@\mu\ne0@@ the remaining equations give @@p_0=\mu^2/100@@ and @@A_0=C_0+3\mu^2/25@@. The resulting profile is</p>
+!!y(z)=C_0+\frac{3\mu^2}{25}\left[2-\left(1+\tanh\frac{\mu w}{10}\right)^2\right].!!
+<p class="condition"><em>Condition.</em> @@625C_0^2=1250C_1+36\mu^4@@.</p>
+<p>For @@\mu=0@@ put @@\Delta=C_0^2-2C_1@@. When @@\Delta&gt;0@@, one real branch is</p>
+!!y(z)=C_0+\sqrt{\Delta}\left[3\operatorname{sech}^2\left(\frac{w}{2}\sqrt[4]{\Delta}\right)-1\right].!!
+<p>The degenerate case @@\Delta=0@@ also admits a rational profile,</p>
+!!y(z)=C_0-\frac{12}{w^2}.!!
+<h3>1.2. Quartic equation (16)</h3>
+$$R_z^2=R^4+p_2R^2+p_1R+p_0,$$
+$$y=A_0+A_1R+A_2R^2.$$
+<p>If @@p_1=0@@ and @@p_0=p_2^2/4@@, the quartic is @@(R^2+p_2/2)^2@@. Choosing @@R_z=-R^2-p_2/2@@ recovers the Riccati construction with parameter @@-p_2/2@@. Thus two different auxiliary equations can yield the same profiles.</p>
+<h3>1.3. Cubic equation (17)</h3>
+$$R_z^2=4R^3-p_1R-p_0,\qquad y=A_0+A_1R.$$
+<p>For @@\mu=0@@ an affine ansatz suffices. Substituting @@R_{zz}=6R^2-p_1/2@@ into the reduced equation gives the Weierstrass family</p>
+!!y(z)=C_0-12\wp(w;g_2,g_3).!!
+<p class="condition"><em>Conditions.</em> @@g_2=(C_0^2-2C_1)/12@@, with @@g_3@@ free. At @@g_2=g_3=0@@ the limit @@\wp(w;0,0)=1/w^2@@ recovers the rational profile above.</p>
+</section>
+<section>
+<h2>Equations (5) and (12) · Kuramoto–Sivashinsky</h2>
+$$u_{xxxx}+\sigma u_{xxx}+u_{xx}+a u u_x+u_t=0.$$
+<p>The travelling-wave equation is</p>
+$$y_{zzzz}+\sigma y_{zzz}+y_{zz}+(ay-C_0)y_z=0.$$
+<h3>5.1. Riccati equation (15)</h3>
+<p>Here the balance between @@y_{zzzz}@@ and @@y y_z@@ gives a third-order pole for @@a\ne0@@. With @@Y_z=p_0-Y^2@@, the coefficient of @@Y^7@@ fixes the leading term of the cubic ansatz.</p>
+!!y=A_0+A_1Y+A_2Y^2+\frac{120}{a}Y^3.!!
+<p>The remaining coefficients are</p>
+$$A_0=\frac{608C_0+\sigma(56+6080p_0-13\sigma^2)}{608a},$$
+$$A_1=-\frac{15(\sigma^2+608p_0-16)}{76a},\qquad A_2=-\frac{15\sigma}{a}.$$
+<p>For @@p_0&gt;0@@ one may take @@Y=\sqrt{p_0}\tanh(\sqrt{p_0}w)@@. For @@p_0&lt;0@@ the corresponding trigonometric expression is @@Y=-\sqrt{-p_0}\tan(\sqrt{-p_0}w)@@.</p>
+<p>The coefficient system restricts the dispersion parameter @@\sigma@@ and the Riccati parameter @@p_0@@ simultaneously. Each row gives the admissible pairs for this branch.</p>
+<table><caption>Parameter conditions for profile 1</caption>
+<thead><tr><th>@@\sigma@@</th><th>@@p_0@@</th></tr></thead><tbody>
+<tr><td>@@4@@</td><td>@@\pm1/4@@</td></tr>
+<tr><td>@@0@@</td><td>@@-1/76@@ or @@11/76@@</td></tr>
+<tr><td>@@-4@@</td><td>@@\pm1/4@@</td></tr>
+<tr><td>@@\pm12/\sqrt{47}@@</td><td>@@1/188@@</td></tr>
+<tr><td>@@\pm16/\sqrt{73}@@</td><td>@@1/292@@</td></tr>
+</tbody></table>
+<p>For example, take @@\sigma=4@@, @@p_0=1/4@@, @@a=1@@ and @@C_0=6@@. In this case @@Y=\tanh(w/2)/2@@ and the polynomial gives</p>
+!!y(z)=15-30Y-60Y^2+120Y^3.!!
+<p>The conditions select particular solutions within the chosen ansatz. They do not classify all solutions of the original PDE.</p>
+</section>
+<section id="installation">
+<h2>Reproducing the benchmark</h2>
+<p>Download the <a href="https://github.com/TastyButSadly/sem-solver/archive/refs/heads/main.zip">source archive</a>. With an activated Wolfram Engine or Mathematica 14+ and WolframScript, run the following from the extracted directory. The command selects equation (8) with the Riccati auxiliary equation.</p>
+<pre>SEM_KUDRYASHOV_CASE=ode-8-riccati \
+  wolframscript -file benchmarks/kudryashov-2026/Run.wls</pre>
+<p>In PowerShell, set <code>$env:SEM_KUDRYASHOV_CASE="ode-8-riccati"</code> first, then run the <code>wolframscript</code> command. Use <code>ode-8</code> to compare all three constructions or <code>ode-12-riccati</code> for the second example.</p>
+<p><a href="https://github.com/TastyButSadly/sem-solver/tree/main/benchmarks/kudryashov-2026">Benchmark inputs and runner</a> · <a href="https://github.com/TastyButSadly/sem-solver#quick-start">Python and MCP setup</a> · <a href="https://hub.docker.com/r/flash003/sem-solver">Docker Hub</a></p>
+</section>
+<footer>Reference<br>N. A. Kudryashov. <a href="https://doi.org/10.1016/j.chaos.2004.09.109">Simplest equation method to look for exact solutions of nonlinear differential equations</a>. <i>Chaos, Solitons &amp; Fractals</i> 24 (2005), 1217–1231.</footer>
+</main></body></html>

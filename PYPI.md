@@ -2,7 +2,7 @@
 
 Find exact solutions of nonlinear ordinary differential equations and traveling waves of partial differential equations using N. A. Kudryashov's simplest equation method. Inspect parameter conditions, check candidates by substitution and export the derivation to LaTeX.
 
-[Explore an interactive KdV solution](https://tastybutsadly.github.io/sem-solver/#example) · [Documentation](https://github.com/TastyButSadly/sem-solver#quick-start) · [Source code](https://github.com/TastyButSadly/sem-solver)
+[Explore the simplest equation method](https://tastybutsadly.github.io/sem-solver/#examples) · [Documentation](https://github.com/TastyButSadly/sem-solver#quick-start) · [Source code](https://github.com/TastyButSadly/sem-solver)
 
 ## Installation
 

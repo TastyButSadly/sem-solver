@@ -1,78 +1,38 @@
-:root{--ink:#17191e;--chalk:#f6f5ef;--copper:#ffae70;--blue:#aac5df;--slate:#252930}
-*{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--chalk);font:17px/1.58 "Segoe UI",Arial,sans-serif}
-.wrap{width:min(1200px,88%);margin:auto}
-a{color:inherit;text-underline-offset:.24em;text-decoration-thickness:1px}
-a:hover,button:hover{color:var(--copper)}
-header,footer{border-bottom:1px solid #ffffff23}
-nav,footer div,.links,.brand,.choices,.result,figcaption,label{display:flex;align-items:center}
-nav,footer div{gap:clamp(16px,3vw,46px);min-height:84px;font-size:16px}
-.brand,footer span{margin-right:auto;gap:12px;font:26px Georgia,serif}
-.brand svg{color:var(--copper)}
-nav a,footer a,.button{text-decoration:none}
-.hero,.pair,.demo{display:grid;align-items:center;gap:6%}
-.hero{grid-template-columns:46% 52%;gap:2%;padding:clamp(66px,7vw,122px) 0}
-h1,h2,.math{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0}
-h1{font-size:clamp(52px,5.45vw,76px);letter-spacing:-.043em;line-height:1.04}
-h2{font-size:clamp(40px,4vw,59px);line-height:1.08;letter-spacing:-.034em}
-p{margin:0 0 1.1em}
-.hero p,.intro{font-size:clamp(18px,1.4vw,21px);line-height:1.52;color:#c6cbd3;margin:25px 0 34px;max-width:45ch}
-.links{gap:26px;flex-wrap:wrap;font-weight:500;font-size:16px}
-.button{background:var(--copper);color:var(--ink);padding:13px 22px;border-radius:6px;font-weight:600}
-.button:hover{background:#ffcb9c;color:var(--ink)}
-figure{margin:0}
-figure svg,#plot{display:block;width:100%}
-figcaption{justify-content:space-between;font-size:14px;color:var(--blue);margin:10px 0 0}
-.light{background:var(--chalk);color:var(--ink)}
-.light a:hover,.light button:hover{color:#96420d}
-.pair{grid-template-columns:36% 58%;align-items:start;padding:90px 0;font-size:19px}
-.pair p:last-child{margin-bottom:0}
-.pair h2+p{margin-top:24px}
-#example{padding:96px 0}
-.intro{max-width:66ch}
-.demo{grid-template-columns:47% 47%;align-items:start}
-.plot{padding:30px;background:var(--slate);border-radius:12px}
-.math{font-size:clamp(22px,2vw,29px);line-height:1.55;color:var(--chalk)}
-.plot .math{text-align:center}
-input{display:block;width:100%;margin:8px 0 20px;accent-color:var(--copper);cursor:pointer}
-label,.result{justify-content:space-between}
-output{color:var(--copper);font-variant-numeric:tabular-nums}
-.result{font-size:20px;border-top:1px solid #ffffff30;padding:14px 0}
-button{color:inherit;font:inherit;background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
-#reset,.note,figcaption{font-size:15px}
-details{border-bottom:1px solid #ffffff35;padding-bottom:16px;margin-bottom:16px;color:#cbd2de}
-summary{cursor:pointer;font-size:21px;color:var(--chalk)}
-summary::marker{color:var(--copper)}
-details p,details .math{margin:14px 0 0}
-.note{color:var(--blue);margin-top:27px}
-.choices{gap:26px;border-bottom:1px solid #17191e40;margin-bottom:25px;flex-wrap:wrap}
-.choices button{padding:0 0 10px;text-decoration:none}
-.choices button[aria-pressed=true]{box-shadow:0 3px var(--ink);font-weight:600}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--slate);color:var(--chalk);font:15px/1.7 Consolas,monospace;padding:22px;border-radius:6px}
-#copy{font-size:16px}
-footer{border-top:1px solid #ffffff23}
-:focus-visible{outline:3px solid #478edd;outline-offset:5px}
-@media(max-width:940px){
-.hero,.pair,.demo{grid-template-columns:1fr;gap:32px}
-.hero,.pair,#example{padding:56px 0}
-.hero p{max-width:58ch}
-figure{max-width:640px;width:100%;margin:auto}
-h1{max-width:16ch}
-.pair{font-size:18px}
+body{background:white;color:#181818;font:19px/1.53 Georgia,"Times New Roman",serif;margin:0}
+main{width:min(750px,90%);margin:52px auto 70px}
+header{text-align:center;margin-bottom:36px}
+h1,h2,h3,header p{line-height:1.2}
+h1{font-size:42px;margin:0}
+header p{font-size:26px;margin:9px auto 21px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 25px;font:16px/1.5 Arial,sans-serif}
+a{color:#184985;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:#702727}
+h2{font-size:27px;margin:42px 0 14px}
+h3{font-size:21px;margin:29px 0 12px}
+p{margin:0 0 14px}
+math{font-family:"Cambria Math","Latin Modern Math",math;font-size:1.06em}
+.equation,.solution{overflow-x:auto;margin:18px auto;text-align:center;padding:4px 0}
+math[display=block]{width:max-content;margin:auto;padding:5px 8px;box-sizing:border-box;font-size:1.12em}
+.solution math{background:#fff6ca}
+table{width:100%;margin:24px auto;border-collapse:collapse;font-size:.92em;line-height:1.32;border-block:1.5px solid}
+caption{font-style:italic;padding-bottom:8px}
+th,td{text-align:center;padding:8px 4px}
+th{font-weight:normal;border-bottom:1px solid}
+code,pre{font: .84em/1.55 Consolas,monospace;overflow-wrap:anywhere}
+pre{background:#f5f5f5;padding:12px 15px;overflow:auto}
+footer{border-top:1px solid #ccc;padding-top:20px;margin-top:45px;font-size:16px}
+@media(max-width:650px){
+main{margin:30px auto;width:92%}
+body{font-size:17px}
+h1{font-size:34px}
+header p{font-size:22px}
+header{margin-bottom:26px}
+nav{font-size:15px;gap:6px 16px}
+h2{font-size:23px}
+h3{font-size:19px}
+table{font-size:clamp(12px,3.8vw,16px)}
+td,th{padding:7px 2px}
+math[display=block]{font-size:1em;padding:5px}
 }
-@media(max-width:600px){
-nav,footer div{min-height:64px;font-size:14px;gap:14px;flex-wrap:wrap}
-.brand,footer span{font-size:20px;gap:6px}
-.brand svg{width:26px}
-nav .about,nav a[href="#method"],footer span{display:none}
-h1{font-size:clamp(40px,10vw,54px)}
-h2{font-size:36px}
-.links,.choices{font-size:15px;gap:14px}
-.button{padding:12px}
-.plot{padding:18px}
-figcaption{font-size:12px}
-summary{font-size:18px}
-.result,.math{font-size:19px}
-.hero{padding-top:40px}
-}
-@media(max-width:370px){nav a[href="#example"]{display:none}}
+@media print{main{margin:0;width:100%}nav{display:none}body{font-size:12pt}h2,h3{break-after:avoid}table,.solution,.equation{break-inside:avoid}a{color:inherit}}
+@media(max-width:355px){math[display=block]{font-size:.91em;padding-inline:1px}}
