@@ -1,7 +1,7 @@
 """Generate the static project page with native MathML (pip install latex2mathml)."""
+import re
 from html import unescape
 from pathlib import Path
-import re
 
 from latex2mathml.converter import convert
 

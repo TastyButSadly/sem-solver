@@ -12,7 +12,7 @@ The solver automates the algebra behind **N. A. Kudryashov’s Simplest Equation
 
 The `SimplestEquation` paclet performs the symbolic calculations in **Wolfram Language**. Use it directly in Mathematica or work through the Python API, command line, local browser interface or MCP server.
 
-[Method and benchmarks](https://tastybutsadly.github.io/sem-solver/#examples) · [Quick start](#quick-start) · [Install with an AI agent](#install-with-an-ai-agent) · [User guide](docs/user-guide.md) · [Wolfram Language](docs/wolfram-guide.md) · [Worked example](#4-worked-example-from-nonlinear-pde-to-exact-formula) · [Contributing](CONTRIBUTING.md)
+[Project overview](https://tastybutsadly.github.io/sem-solver/) · [Quick start](#quick-start) · [Install with an AI agent](#install-with-an-ai-agent) · [User guide](docs/user-guide.md) · [Wolfram Language](docs/wolfram-guide.md) · [Worked example](#4-worked-example-from-nonlinear-pde-to-exact-formula) · [Contributing](CONTRIBUTING.md)
 
 ## The idea behind the method
 

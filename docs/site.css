@@ -1,38 +1,29 @@
-body{background:white;color:#181818;font:19px/1.53 Georgia,"Times New Roman",serif;margin:0}
-main{width:min(750px,90%);margin:52px auto 70px}
-header{text-align:center;margin-bottom:36px}
-h1,h2,h3,header p{line-height:1.2}
-h1{font-size:42px;margin:0}
-header p{font-size:26px;margin:9px auto 21px}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 25px;font:16px/1.5 Arial,sans-serif}
-a{color:#184985;text-decoration-thickness:1px;text-underline-offset:3px}
+body{background:#fff;color:#161616;font:19px/1.56 Georgia,"Times New Roman",serif;margin:0}
+main{width:min(740px,90%);margin:52px auto 72px}
+header{text-align:center;margin-bottom:40px}
+h1,h2,header p{line-height:1.2}
+h1{font-size:44px;margin:0}
+header p{font-size:27px;margin:9px auto 15px;text-wrap:balance}
+a{font:16px/1.5 Arial,sans-serif;color:#184985;text-underline-offset:4px}
 a:hover{color:#702727}
-h2{font-size:27px;margin:42px 0 14px}
-h3{font-size:21px;margin:29px 0 12px}
-p{margin:0 0 14px}
+h2{font-size:28px;margin:45px 0 16px;text-wrap:balance}
+.abstract h2{text-align:center;font-size:23px;margin-top:0}
+p{margin:0 0 15px}
 math{font-family:"Cambria Math","Latin Modern Math",math;font-size:1.06em}
-.equation,.solution{overflow-x:auto;margin:18px auto;text-align:center;padding:4px 0}
-math[display=block]{width:max-content;margin:auto;padding:5px 8px;box-sizing:border-box;font-size:1.12em}
+.equation,.solution{overflow-x:auto;margin:15px auto;text-align:center;padding:4px 0}
+math[display=block]{width:max-content;margin:auto;padding:5px 8px;box-sizing:border-box;font-size:1.1em}
 .solution math{background:#fff6ca}
-table{width:100%;margin:24px auto;border-collapse:collapse;font-size:.92em;line-height:1.32;border-block:1.5px solid}
-caption{font-style:italic;padding-bottom:8px}
-th,td{text-align:center;padding:8px 4px}
-th{font-weight:normal;border-bottom:1px solid}
-code,pre{font: .84em/1.55 Consolas,monospace;overflow-wrap:anywhere}
-pre{background:#f5f5f5;padding:12px 15px;overflow:auto}
-footer{border-top:1px solid #ccc;padding-top:20px;margin-top:45px;font-size:16px}
+footer{border-top:1px solid #ccc;padding-top:22px;margin-top:42px;font-size:16px;line-height:1.43}
+footer h2{margin-top:0;font-size:21px}
 @media(max-width:650px){
-main{margin:30px auto;width:92%}
+main{margin:30px auto;width:91%}
 body{font-size:17px}
-h1{font-size:34px}
+h1{font-size:35px}
 header p{font-size:22px}
-header{margin-bottom:26px}
-nav{font-size:15px;gap:6px 16px}
-h2{font-size:23px}
-h3{font-size:19px}
-table{font-size:clamp(12px,3.8vw,16px)}
-td,th{padding:7px 2px}
-math[display=block]{font-size:1em;padding:5px}
+header{margin-bottom:28px}
+h2{font-size:24px;margin-top:34px}
+footer{font-size:15px}
+math[display=block]{font-size:1em;padding:5px 2px}
 }
-@media print{main{margin:0;width:100%}nav{display:none}body{font-size:12pt}h2,h3{break-after:avoid}table,.solution,.equation{break-inside:avoid}a{color:inherit}}
-@media(max-width:355px){math[display=block]{font-size:.91em;padding-inline:1px}}
+@media(max-width:355px){math[display=block]{font-size:.90em;padding-inline:1px}}
+@media print{main{margin:0;width:100%}body{font-size:12pt}h2{break-after:avoid}.solution,.equation{break-inside:avoid}a{color:inherit}}
