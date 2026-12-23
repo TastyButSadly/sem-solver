@@ -3,61 +3,534 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEM Solver | A symbolic implementation of the simplest equation method</title>
-<meta name="description" content="How SEM Solver constructs exact solutions of nonlinear differential equations. The simplest equation method, symbolic coefficient matching and exact travelling waves of the KdV–Burgers equation.">
+<title>SEM Solver | Symbolic construction and verification of exact nonlinear waves</title>
+<meta name="description" content="SEM Solver automates N. A. Kudryashov's simplest equation method with decoupled auxiliary ODEs and ansatzes, pivot-safe parametric branching, symbolic substitution verification, LaTeX export, and MCP integration.">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header>
-<h1>SEM Solver: A Symbolic Implementation of the Simplest Equation Method</h1>
+<div class="eyebrow">Open-Source Symbolic PDE &amp; ODE Solver · Wolfram Language + Python + MCP</div>
+<h1>SEM Solver: Exact Nonlinear Waves Beyond Fixed Ansatz Templates</h1>
+<p class="subtitle">Automates <strong>N. A. Kudryashov’s Simplest Equation Method</strong> to construct, classify, and symbolically verify closed-form solutions of parametric ODEs and PDEs—recovering derivative-coupled elliptic families and singular boundary strata that fixed-template CAS solvers miss.</p>
 <nav aria-label="Project resources">
-<a href="https://github.com/TastyButSadly/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
-<a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Documentation</a>
-<a href="https://github.com/TastyButSadly/sem-solver/tree/main/examples"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h5"/></svg>Examples</a>
-<a href="https://hub.docker.com/r/flash003/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Docker Hub</a>
+<a href="https://github.com/TastyButSadly/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
+<a href="#beyond-templates" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>Why It Finds More</a>
+<a href="#workflow" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h5"/></svg>Try &amp; Install</a>
+<a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Docs</a>
+<a href="https://hub.docker.com/r/flash003/sem-solver" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Docker Hub</a>
 </nav>
 </header>
+
 <main>
-<section class="intro">
-<p>SEM Solver finds exact solutions of nonlinear differential equations. Where a numerical simulation approximates a wave for a chosen set of parameters, a single formula can describe an entire family of waves.</p>
-<p>For example, what happens to the height of a wave front when dissipation doubles? For the KdV–Burgers front below, the jump between its two limiting levels quadruples. You can read that result directly from the solution, without running a new simulation for each parameter value.</p>
-<p>The package handles nonlinear ordinary differential equations and travelling-wave reductions of PDEs. It derives the conditions under which each formula holds and checks the solution by symbolic substitution. You can use these solutions to study limiting cases or measure the error of a numerical approximation.</p>
+<div class="pillars">
+  <div class="pillar">
+    <div class="pillar-tag">1 · Wider Solution Classes</div>
+    <h3>Decoupled ODE &amp; Ansatz</h3>
+    <p>Choose the auxiliary differential equation and the trial substitution <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo>&#x0003D;</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo>&#x0002C;</mo><mi>q</mi><mo>&#x0002C;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00029;</mo></mrow></math> independently—unlocking derivative terms <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup></mrow></math>, logarithmic derivatives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0002F;</mo><mi>q</mi></mrow></math>, Laurent poles, and general skewed quartics.</p>
+  </div>
+  <div class="pillar">
+    <div class="pillar-tag">2 · Complete Parameter Strata</div>
+    <h3>No Lost Boundary Branches</h3>
+    <p>Pivot-safe algebraic projection solves multi-parameter systems over <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02102;</mi></mrow></math> without dividing by symbolic parameters, preserving zero-discriminant rational limits (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>g</mi><mn>2</mn><mn>3</mn></msubsup><mo>&#x0003D;</mo><mn>27</mn><msubsup><mi>g</mi><mn>3</mn><mn>2</mn></msubsup></mrow></math>) alongside generic waves.</p>
+  </div>
+  <div class="pillar">
+    <div class="pillar-tag">3 · Verified &amp; Ready to Publish</div>
+    <h3>Fresh Substitution + LaTeX</h3>
+    <p>Every candidate formula is re-differentiated symbolically in both the target and auxiliary equations, with all 5 intermediate stages inspectable and one-click modular LaTeX export for manuscripts.</p>
+  </div>
+</div>
+
+<section id="how-it-works">
+  <div class="section-head">
+    <div class="section-kicker">Algorithm Architecture</div>
+    <h2>How SEM Solver Turns Nonlinear PDEs into Verified Algebra</h2>
+    <p class="section-lead">Where a numerical run approximates one wave for one parameter tuple, SEM Solver executes five auditable symbolic stages to derive closed-form families together with the exact parameter conditions under which they hold.</p>
+  </div>
+
+  <div class="pipeline">
+    <div class="stage">
+      <div class="stage-num">1</div>
+      <h4>Wave Reduction</h4>
+      <code>ReducePDE</code>
+      <p>Applies <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math> and integrates exact derivatives with explicit constants <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>2</mn></msub></mrow></math>.</p>
+    </div>
+    <div class="stage">
+      <div class="stage-num">2</div>
+      <h4>Pole Balance</h4>
+      <code>PoleBalance</code>
+      <p>Matches leading nonlinear and dispersive powers <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mi>&#x0007E;</mi><msub><mi>a</mi><mn>0</mn></msub><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mi>p</mi></mrow></msup></mrow></math> to find pole order <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math> and Fuchs indices.</p>
+    </div>
+    <div class="stage">
+      <div class="stage-num">3</div>
+      <h4>Flow Elimination</h4>
+      <code>CompileProblem</code>
+      <p>Replaces derivatives of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math> along <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo></mrow></math> or <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo></mrow></math>, yielding a polynomial identity in <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x0002C;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00029;</mo></mrow></math>.</p>
+    </div>
+    <div class="stage">
+      <div class="stage-num">4</div>
+      <h4>Safe Projection</h4>
+      <code>IdentityConditions</code>
+      <p>Branches cleanly on symbolic pivot zeros with <code>Reduce</code> over <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02102;</mi></mrow></math> instead of dividing by parameters.</p>
+    </div>
+    <div class="stage">
+      <div class="stage-num">5</div>
+      <h4>Reconstruction</h4>
+      <code>SolveProblem</code>
+      <p>Integrates generic and degenerate strata and verifies zero residual by fresh differentiation.</p>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>In Kudryashov’s method, an auxiliary function <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math> satisfies a simpler differential equation with known closed-form solutions. Because total differentiation acts algebraically along the auxiliary vector field—for instance <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D49F;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msub><mo>&#x02202;</mo><mi>q</mi></msub></mrow></math> on the Riccati flow <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math>—substituting an ansatz <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>&#x003A6;</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo>&#x0002C;</mo><mi>q</mi><mo>&#x0002C;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00029;</mo></mrow></math> converts a nonlinear differential equation into a finite polynomial system. Crucially, the dominant pole order <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math> of the reduced ODE dictates how the ansatz must match the poles of the chosen simplest equation:</p>
+  </div>
+
+  <div class="table-wrap prose">
+    <table>
+      <thead>
+        <tr>
+          <th>Dominant pole order of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math></th>
+          <th>Riccati <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math> or Quartic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>q</mi><mn>4</mn></msup><mo>&#x0002B;</mo><mo>&#x02026;</mo></mrow></math><br><small>(auxiliary function <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math> has simple poles <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math>)</small></th>
+          <th>Weierstrass Cubic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mn>4</mn><msup><mi>q</mi><mn>3</mn></msup><mo>&#x02212;</mo><msub><mi>g</mi><mn>2</mn></msub><mi>q</mi><mo>&#x02212;</mo><msub><mi>g</mi><mn>3</mn></msub></mrow></math><br><small>(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mi>&#x02118;</mi></mrow></math> has double poles <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup></mrow></math>; <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup></mrow></math> has triple poles <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math>)</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Order <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math></strong></td>
+          <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi></mrow></math></td>
+          <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mi>L</mi><mspace width="0.167em" /><mstyle displaystyle="true" scriptlevel="0"><mfrac><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup></mrow><mrow><mi>q</mi></mrow></mfrac></mstyle></mrow></math></td>
+        </tr>
+        <tr>
+          <td><strong>Order <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>2</mn></mrow></math></strong></td>
+          <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>A</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup></mrow></math></td>
+          <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi></mrow></math></td>
+        </tr>
+        <tr>
+          <td><strong>Order <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math></strong></td>
+          <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>A</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>A</mi><mn>3</mn></msub><msup><mi>q</mi><mn>3</mn></msup></mrow></math></td>
+          <td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><mi>L</mi><mspace width="0.167em" /><msup><mi>q</mi><mi>&#x02032;</mi></msup></mrow></math></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>
-<section id="method">
-<h2>The simplest equation method</h2>
-<p>N. A. Kudryashov’s method starts with a simpler differential equation whose general solution is known. The idea is to express the unknown solution in terms of this known function, leaving a few coefficients to determine.</p>
-<p>For example, choose the Riccati equation and a quadratic trial expression, called an <em>ansatz</em>.</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>p</mi><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002C;</mo><mspace width="2em" /><mi>u</mi><mo>&#x0003D;</mo><msub><mi>a</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>a</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002E;</mo></mrow></math></div>
-<p>For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math>, one solution is <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>tanh</mi><mi>z</mi></mrow></math>. The auxiliary equation lets us replace every derivative of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math> with a polynomial in <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math>. Substitution into the original polynomial differential equation then gives a polynomial identity. Matching coefficients reduces the search for an exact solution to solving a finite system of algebraic equations.</p>
+
+<section id="beyond-templates">
+  <div class="section-head">
+    <div class="section-kicker">Comparative Showcase</div>
+    <h2>Exact Solutions Standard Symbolic Packages Miss</h2>
+    <p class="section-lead">Built-in travelling-wave routines (such as fixed-basis <code>tanh</code> / <code>WeierstrassP</code> / <code>JacobiSN</code> templates in CAS packages and automated <code>F</code>-expansion tools) couple one polynomial series to one auxiliary table and divide by intermediate pivots. Below are three concrete PDEs where SEM Solver recovers verified solution families that standard solvers miss entirely.</p>
+  </div>
+
+  <!-- Featured Case 1: Dispersive Kuramoto-Sivashinsky -->
+  <article class="case-card featured">
+    <div class="case-header">
+      <h3>1. Dispersive Kuramoto–Sivashinsky PDE · Odd-Pole Elliptic Waves <span class="nowrap">(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math>)</span></h3>
+      <span class="case-badge">Derivative-Coupled Elliptic Family</span>
+    </div>
+    <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mi>a</mi><mspace width="0.167em" /><mi>u</mi><mspace width="0.167em" /><msub><mi>u</mi><mi>x</mi></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><mi>&#x003C3;</mi><mspace width="0.167em" /><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0003D;</mo><mn>0</mn><mspace width="1em" /><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02260;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mspace width="2em" /><mi>&#x027F9;</mi><mspace width="2em" /><msup><mi>y</mi><mi>&#x02057;</mi></msup><mo>&#x0002B;</mo><mi>&#x003C3;</mi><mspace width="0.167em" /><msup><mi>y</mi><mi>&#x02034;</mi></msup><mo>&#x0002B;</mo><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>a</mi><mspace width="0.167em" /><mi>y</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msup><mi>y</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
+    <p>Balancing <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>&#x02057;</mi></msup><mi>&#x0007E;</mi><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002B;</mo><mn>4</mn><mo stretchy="false">&#x00029;</mo></mrow></msup></mrow></math> against <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mspace width="0.167em" /><mi>y</mi><mspace width="0.167em" /><msup><mi>y</mi><mi>&#x02032;</mi></msup><mi>&#x0007E;</mi><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>p</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></msup></mrow></math> forces an <strong>odd triple pole <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math></strong>. On the Riccati flow <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math>, cubic truncation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>A</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>A</mi><mn>3</mn></msub><msup><mi>q</mi><mn>3</mn></msup></mrow></math> yields five isolated oscillatory-shock pairs <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003C3;</mi><mo>&#x0002C;</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math>. What about doubly periodic elliptic waves?</p>
+
+    <div class="vs-grid">
+      <div class="vs-box vs-other">
+        <div class="vs-title">Fixed-Series Solvers (Maple TWSolutions · GiNaCDE)</div>
+        <p><span class="badge-no">0 elliptic solutions</span> for <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math> in both <code>WeierstrassP</code> and <code>JacobiSN</code> / <code>F_expansion</code> modes.</p>
+        <p>Because <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mi>&#x0007E;</mi><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup></mrow></math> has a double pole, any pure power series <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02211;</mo><msub><mi>A</mi><mi>k</mi></msub><msup><mi>&#x02118;</mi><mi>k</mi></msup></mrow></math> generates only <em>even</em> pole orders (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x0002C;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>4</mn><mo>&#x0002C;</mo><mo>&#x02026;</mo></mrow></math>) and can never balance a third-order singularity.</p>
+      </div>
+      <div class="vs-box vs-sem">
+        <div class="vs-title">SEM Solver (Decoupled Cubic + Derivative Ansatz)</div>
+        <p><span class="badge-yes">Continuous 1-parameter elliptic family</span> via <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>R</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mn>4</mn><msup><mi>R</mi><mn>3</mn></msup><mo>&#x02212;</mo><msub><mi>g</mi><mn>2</mn></msub><mi>R</mi><mo>&#x02212;</mo><msub><mi>g</mi><mn>3</mn></msub></mrow></math> paired with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>R</mi><mo>&#x0002B;</mo><mi>L</mi><mspace width="0.167em" /><msup><mi>R</mi><mi>&#x02032;</mi></msup></mrow></math>.</p>
+        <p>The derivative term <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>R</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup><mi>&#x0007E;</mi><mo>&#x02212;</mo><mn>2</mn><msup><mi>w</mi><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math> supplies the odd triple pole, locking <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x000B1;</mi><mn>4</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>12</mn></mrow></mfrac></mstyle></mrow></math> while leaving <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub><mo>&#x02208;</mo><mi>&#x02102;</mi></mrow></math> completely free</strong>:</p>
+      </div>
+    </div>
+
+    <div class="solution"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>u</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>4</mn><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mi>&#x003C3;</mi></mrow><mrow><mn>4</mn><mi>a</mi></mrow></mfrac><mo>&#x02212;</mo><mfrac><mrow><mn>15</mn><mi>&#x003C3;</mi></mrow><mrow><mi>a</mi></mrow></mfrac><mspace width="0.167em" /><mi>&#x02118;</mi><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>w</mi><mi>;</mi><mspace width="0.167em" /><mfrac><mrow><mn>1</mn></mrow><mrow><mn>12</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="0.167em" /><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x02212;</mo><mfrac><mrow><mn>60</mn></mrow><mrow><mi>a</mi></mrow></mfrac><mspace width="0.167em" /><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup><mspace width="negativethinmathspace" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>w</mi><mi>;</mi><mspace width="0.167em" /><mfrac><mrow><mn>1</mn></mrow><mrow><mn>12</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="0.167em" /><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x000B1;</mi><mn>4</mn><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>g</mi><mn>3</mn></msub><mo>&#x02208;</mo><mi>&#x02102;</mi><mo>&#x0002E;</mo></mrow></math></div>
+
+    <div class="witness-bar">
+      <strong>Instant mental &amp; CAS witness check:</strong> Set <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mn>4</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math>. The formula simplifies to <span class="nowrap"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>60</mn><mspace width="0.167em" /><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mi>;</mi><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>12</mn></mrow></mfrac></mstyle><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>60</mn><mspace width="0.167em" /><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>z</mi><mi>;</mi><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>12</mn></mrow></mfrac></mstyle><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math>.</span> Near <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>60</mn><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup><mi>&#x0007E;</mi><mo>&#x0002B;</mo><mn>120</mn><msup><mi>z</mi><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math> gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>&#x02057;</mi></msup><mi>&#x0007E;</mi><mo>&#x0002B;</mo><mn>43200</mn><msup><mi>z</mi><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mspace width="0.167em" /><msup><mi>y</mi><mi>&#x02032;</mi></msup><mi>&#x0007E;</mi><mo stretchy="false">&#x00028;</mo><mn>120</mn><msup><mi>z</mi><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>360</mn><msup><mi>z</mi><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>43200</mn><msup><mi>z</mi><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math>—cancelling identically, with full ODE residual equal to <code>0</code>.
+    </div>
+  </article>
+
+  <!-- Case 2: Modified KdV Skewed Quartic -->
+  <article class="case-card">
+    <div class="case-header">
+      <h3>2. Modified KdV Equation · Full 2D Parameter Plane vs 1D Slice (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math>)</h3>
+      <span class="case-badge">Non-Even Quartic Reconstruction</span>
+    </div>
+    <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0002B;</mo><msup><mi>u</mi><mn>2</mn></msup><msub><mi>u</mi><mi>x</mi></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0003D;</mo><mn>0</mn><mspace width="2em" /><mi>&#x027F9;</mi><mspace width="2em" /><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>3</mn></msup></mrow><mrow><mn>3</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mspace width="0.167em" /><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
+    <p>Integrating the PDE once introduces the integration constant <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></math>, which produces an <strong>odd linear term <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math></strong> in the first-integral auxiliary quartic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>R</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>R</mi><mn>4</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mi>R</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>1</mn></msub><mi>R</mi><mo>&#x0002B;</mo><msub><mi>p</mi><mn>0</mn></msub></mrow></math>.</p>
+
+    <div class="vs-grid">
+      <div class="vs-box vs-other">
+        <div class="vs-title">Biquadratic Elliptic Tables (JacobiSN · jacobiElip024)</div>
+        <p><span class="badge-part">Restricted to 1D line <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span></p>
+        <p>Standard Jacobi elliptic tables integrate <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>R</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>R</mi><mn>4</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mi>R</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>0</mn></msub></mrow></math> only when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, forcing <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and discarding an entire complex dimension of admissible wave profiles.</p>
+      </div>
+      <div class="vs-box vs-sem">
+        <div class="vs-title">SEM Solver (Fractional Weierstrass Map)</div>
+        <p><span class="badge-yes">Covers full 2D plane <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><msup><mi>&#x02102;</mi><mn>2</mn></msup></mrow></math></span></p>
+        <p>Reconstructs the general skewed quartic (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math>) analytically for arbitrary <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>1</mn></msub></mrow></math> and free constant <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow></math>, with invariants <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mrow><mn>12</mn></mrow></mfrac></mstyle><mo>&#x02212;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow><mrow><mn>6</mn></mrow></mfrac></mstyle></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msubsup><mi>C</mi><mn>1</mn><mn>2</mn></msubsup></mrow><mrow><mn>24</mn></mrow></mfrac></mstyle><mo>&#x02212;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msub><mi>C</mi><mn>0</mn></msub><msub><mi>C</mi><mn>2</mn></msub></mrow><mrow><mn>36</mn></mrow></mfrac></mstyle><mo>&#x02212;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><msubsup><mi>C</mi><mn>0</mn><mn>3</mn></msubsup></mrow><mrow><mn>216</mn></mrow></mfrac></mstyle></mrow></math>:</p>
+      </div>
+    </div>
+
+    <div class="solution"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>i</mi><msqrt><mrow><mn>6</mn></mrow></msqrt><mspace width="0.167em" /><mfrac><mrow><mn>2</mn><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mfrac><mrow><msub><mi>C</mi><mn>0</mn></msub></mrow><mrow><mn>12</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mn>2</mn></msup><mo>&#x0002B;</mo><mfrac><mrow><msub><mi>C</mi><mn>2</mn></msub></mrow><mrow><mn>12</mn></mrow></mfrac></mrow><mrow><mi>&#x000B1;</mi><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mfrac><mrow><mi>i</mi><mspace width="0.167em" /><msub><mi>C</mi><mn>1</mn></msub></mrow><mrow><mn>2</mn><msqrt><mrow><mn>6</mn></mrow></msqrt></mrow></mfrac></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+  </article>
+
+  <!-- Case 3: Boundary Stratum p0 = 0 & Multi-parameter speed -->
+  <article class="case-card">
+    <div class="case-header">
+      <h3>3. Reaction–Convection–Dispersion PDEs · Boundary Strata (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>) &amp; 6-Parameter Speed</h3>
+      <span class="case-badge">Pivot-Safe Algebraic Projection</span>
+    </div>
+    <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mi>u</mi><mspace width="0.167em" /><msub><mi>u</mi><mi>x</mi></msub><mo>&#x02212;</mo><mi>&#x003BC;</mi><mspace width="0.167em" /><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x02212;</mo><mi>&#x003B1;</mi><mspace width="0.167em" /><mi>u</mi><mo>&#x02212;</mo><mi>&#x003B2;</mi><mspace width="0.167em" /><msup><mi>u</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
+    <p>Across 5-to-7-parameter generalizations (adding <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><msup><mi>u</mi><mn>2</mn></msup><msub><mi>u</mi><mi>x</mi></msub><mo>&#x02212;</mo><mi>&#x003B4;</mi><msup><mi>u</mi><mn>3</mn></msup></mrow></math>), symbolic division by intermediate pivots artificially punctures valid parameter hypersurfaces or stalls in differential-algebraic triangulation.</p>
+
+    <div class="vs-grid">
+      <div class="vs-box vs-other">
+        <div class="vs-title">Pivot Division &amp; Fixed tanh(kw) Templates</div>
+        <p><span class="badge-no">Collapses to constant at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span> · <span class="badge-no">&gt;30 s timeout on 6–7 parameters</span></p>
+        <p>In <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mo>tanh</mo><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>A</mi><mn>2</mn></msub><msup><mo>tanh</mo><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>w</mi><mo stretchy="false">&#x00029;</mo></mrow></math>, taking <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><msqrt><mrow><msub><mi>p</mi><mn>0</mn></msub></mrow></msqrt><mo>&#x02192;</mo><mn>0</mn></mrow></math> collapses the wave to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x02261;</mo><msub><mi>A</mi><mn>0</mn></msub></mrow></math>, returning zero non-constant solutions along the boundary parabola <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mn>12</mn><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>6</mn></mrow></math>.</p>
+      </div>
+      <div class="vs-box vs-sem">
+        <div class="vs-title">SEM Solver (Explicit <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> Chart &amp; ODEProjection)</div>
+        <p><span class="badge-yes">Mixed-pole rational wave retained</span> · <span class="badge-yes">6–7 parameters solved in &lt; 0.5 s</span></p>
+        <p>Solving <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math> directly on the <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> stratum preserves non-trivial mixed-pole rational travelling waves while classifying all seven parameter branches:</p>
+      </div>
+    </div>
+
+    <div class="solution"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><mn>12</mn></mrow><mrow><msup><mi>w</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x02212;</mo><mfrac><mrow><mn>2</mn><mi>&#x003BC;</mi></mrow><mrow><mi>w</mi></mrow></mfrac><mspace width="2em" /><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003BC;</mi></mrow><mrow><mn>12</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><msup><mi>&#x003BC;</mi><mn>2</mn></msup></mrow><mrow><mn>6</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003BC;</mi><mo>&#x02260;</mo><mn>0</mn><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002E;</mo></mrow></math></div>
+  </article>
+
+  <!-- 3-Panel Visual Summary of the 3 Mechanisms -->
+  <div class="figure-grid" aria-label="Visual summary of expanded wave families and parameter domains">
+    <figure class="fig-card">
+      <div class="fig-title">A · Odd-Pole Shock <span class="nowrap">(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math>)</span></div>
+      <svg viewBox="0 0 276 176" role="img" aria-label="Non-monotone Kuramoto-Sivashinsky oscillatory shock wave">
+        <line x1="38" y1="90" x2="252" y2="90" stroke="#cbd5e1" stroke-dasharray="3,3"/>
+        <line x1="145" y1="24" x2="145" y2="154" stroke="#e2e8f0"/>
+        <rect x="38" y="24" width="214" height="130" fill="none" stroke="#cbd5e1"/>
+        <polyline fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linejoin="round" points="38.0,117.6 42.0,117.3 46.1,116.9 50.1,116.5 54.2,115.9 58.2,115.1 62.2,114.1 66.3,112.9 70.3,111.4 74.3,109.5 78.4,107.2 82.4,104.3 86.5,100.7 90.5,96.4 94.5,91.3 98.6,85.4 102.6,78.7 106.6,71.3 110.7,63.7 114.7,56.4 118.8,50.2 122.8,46.2 125.5,45.1 128.2,45.8 132.2,50.4 136.3,59.4 140.3,72.2 144.3,87.4 148.4,102.9 152.4,116.7 156.4,127.1 160.5,133.2 164.5,134.9 168.6,132.8 172.6,127.9 176.6,121.2 180.7,113.8 184.7,106.2 188.7,99.0 192.8,92.5 196.8,86.9 200.9,82.1 206.2,76.8 211.6,72.8 218.4,69.2 226.4,66.2 235.8,64.1 245.3,62.9 252.0,62.4"/>
+        <text x="145" y="169" font-size="10.5" fill="#475569" text-anchor="middle">wave coordinate w = z − z₀</text>
+        <text x="15" y="90" font-size="10.5" fill="#475569" text-anchor="middle" transform="rotate(-90 15 90)">u(w)</text>
+      </svg>
+      <figcaption class="fig-caption">Kuramoto–Sivashinsky <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mn>3</mn></mrow></math> balance: non-monotone shock overshoot (Riccati) &amp; <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x02118;</mi><mi>&#x02032;</mi></msup></mrow></math> elliptic family.</figcaption>
+    </figure>
+
+    <figure class="fig-card">
+      <div class="fig-title">B · mKdV Plane <span class="nowrap"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></div>
+      <svg viewBox="0 0 276 176" role="img" aria-label="2D parameter plane covered by SEM Solver versus 1D line C1=0 in biquadratic solvers">
+        <rect x="38" y="24" width="214" height="130" fill="#dbeafe" stroke="#93c5fd"/>
+        <line x1="145" y1="24" x2="145" y2="154" stroke="#93c5fd" stroke-dasharray="3,3"/>
+        <line x1="38" y1="89" x2="252" y2="89" stroke="#d97706" stroke-width="2.8" stroke-dasharray="6,4"/>
+        <circle cx="145" cy="89" r="4.5" fill="#fff" stroke="#0f766e" stroke-width="2.2"/>
+        <text x="145" y="52" font-size="11" font-weight="600" fill="#1e40af" text-anchor="middle">SEM Solver: full 2D plane (C₁ ≠ 0)</text>
+        <text x="145" y="106" font-size="10.2" font-weight="600" fill="#9a3412" text-anchor="middle">Standard JacobiSN: C₁ = 0 only</text>
+        <text x="164" y="83" font-size="9.8" fill="#0f766e">±i√6 / w</text>
+        <text x="145" y="169" font-size="10.5" fill="#475569" text-anchor="middle">wave speed C₀</text>
+        <text x="15" y="90" font-size="10.5" fill="#475569" text-anchor="middle" transform="rotate(-90 15 90)">constant C₁</text>
+      </svg>
+      <figcaption class="fig-caption">Skewed-quartic reconstruction lifts elliptic coverage from the 1D line <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> to all <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><msup><mi>&#x02102;</mi><mn>2</mn></msup></mrow></math>.</figcaption>
+    </figure>
+
+    <figure class="fig-card">
+      <div class="fig-title">C · Stratum <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> in <span class="nowrap"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></div>
+      <svg viewBox="0 0 276 176" role="img" aria-label="Parabola C0 = -mu^2/6 where p0 = 0 yields rational waves">
+        <rect x="38" y="24" width="214" height="130" fill="none" stroke="#cbd5e1"/>
+        <line x1="38" y1="50.8" x2="252" y2="50.8" stroke="#e2e8f0"/>
+        <line x1="145" y1="24" x2="145" y2="154" stroke="#e2e8f0"/>
+        <polyline fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round" points="47.2,137.2 54.4,124.9 61.5,113.7 68.7,103.3 75.9,93.9 83.1,85.4 90.3,77.8 97.4,71.2 104.6,65.5 111.8,60.7 119.0,56.9 126.2,54.0 133.3,52.0 140.5,51.0 145.9,50.8 151.3,51.1 158.5,52.4 165.6,54.6 172.8,57.8 180.0,60.7 187.2,66.8 194.4,72.8 201.5,79.6 208.7,85.4 215.9,96.1 223.1,105.8 230.3,116.4 237.4,127.9 242.8,137.2"/>
+        <circle cx="145.9" cy="50.8" r="4" fill="#fff" stroke="#94a3b8" stroke-width="1.8"/>
+        <text x="145" y="126" font-size="10.3" font-weight="600" fill="#0f766e" text-anchor="middle">C₀ = −μ²/6  (p₀ = 0)</text>
+        <text x="145" y="141" font-size="10" fill="#475569" text-anchor="middle">y = −12/w² − 2μ/w</text>
+        <text x="145" y="169" font-size="10.5" fill="#475569" text-anchor="middle">dissipation μ</text>
+        <text x="15" y="90" font-size="10.5" fill="#475569" text-anchor="middle" transform="rotate(-90 15 90)">speed C₀</text>
+      </svg>
+      <figcaption class="fig-caption">Where <code>tanh(kw)</code> collapses to a constant as <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02192;</mo><mn>0</mn></mrow></math>, SEM Solver retains the mixed-pole rational wave.</figcaption>
+    </figure>
+  </div>
+
+  <!-- Compact Capability Matrix -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Symbolic Capability</th>
+          <th>Maple <code>TWSolutions</code></th>
+          <th>GiNaCDE (<code>F_expansion</code>)</th>
+          <th>SEM Solver</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Derivative &amp; logarithmic ansatzes</strong> <span class="nowrap">(<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>R</mi><mo>&#x0002B;</mo><mi>L</mi><msup><mi>R</mi><mi>&#x02032;</mi></msup></mrow></math>,</span> <span class="nowrap"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>R</mi><mi>&#x02032;</mi></msup><mo>&#x0002F;</mo><mi>R</mi></mrow></math>)</span></td>
+          <td><span class="badge-no">Fixed series</span></td>
+          <td><span class="badge-no">Fixed Laurent series</span></td>
+          <td><span class="badge-yes">Decoupled &amp; arbitrary</span></td>
+        </tr>
+        <tr>
+          <td><strong>General skewed quartics</strong> <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>R</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>R</mi><mn>4</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mi>R</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>1</mn></msub><mi>R</mi><mo>&#x0002B;</mo><msub><mi>p</mi><mn>0</mn></msub></mrow></math> (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math>)</td>
+          <td><span class="badge-part">Even <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> only</span></td>
+          <td><span class="badge-part">Even <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> only</span></td>
+          <td><span class="badge-yes">Closed-form for all <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02208;</mo><mi>&#x02102;</mi></mrow></math></span></td>
+        </tr>
+        <tr>
+          <td><strong>Singular Riccati boundary stratum</strong> (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> mixed-pole rational waves)</td>
+          <td><span class="badge-no">Collapses to constant</span></td>
+          <td><span class="badge-no">Returns constant</span></td>
+          <td><span class="badge-yes">Explicit rational chart</span></td>
+        </tr>
+        <tr>
+          <td><strong>6–7 parameter polynomial PDEs</strong> (pivot-safe elimination)</td>
+          <td><span class="badge-no"><code>Rif</code> timeout (&gt;30 s)</span></td>
+          <td><span class="badge-part">Divides by symbolic pivots</span></td>
+          <td><span class="badge-yes">Full branch tree (&lt; 0.5 s)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Fresh residual verification, LaTeX export &amp; AI-agent MCP server</strong></td>
+          <td><span class="badge-no">Manual</span></td>
+          <td><span class="badge-no">C++ / text output</span></td>
+          <td><span class="badge-yes">Built-in across all 5 interfaces</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </section>
-<section id="examples">
-<h2>KdV–Burgers waves from three simplest equations</h2>
-<p>SEM Solver lets you choose the auxiliary equation and the ansatz independently. To see why that matters, consider the same Korteweg–de Vries–Burgers equation in three different constructions.</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mi>u</mi><msub><mi>u</mi><mi>x</mi></msub><mo>&#x02212;</mo><mi>&#x003BC;</mi><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
-<p>Write <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math> with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>t</mi></mrow></math>. Integrating once gives the profile equation</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x02212;</mo><mi>&#x003BC;</mi><msup><mi>y</mi><mi>&#x02032;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
-<p>Here <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub></mrow></math> is the wave speed and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></math> is an integration constant. In the formulas below, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x0003D;</mo><mi>z</mi><mo>&#x02212;</mo><msub><mi>z</mi><mn>0</mn></msub></mrow></math> allows an arbitrary translation.</p>
-<h3>Riccati equation · A travelling front</h3>
-<p>For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>p</mi><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math> and a quadratic ansatz, coefficient matching gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>100</mn></mrow></math> when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math>. One exact solution is</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mfrac><mrow><mn>3</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup></mrow><mrow><mn>25</mn></mrow></mfrac><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>2</mn><mo>&#x02212;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>tanh</mi><mfrac><mrow><mi>&#x003BC;</mi><mi>w</mi></mrow><mrow><mn>10</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mn>2</mn></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002E;</mo></mrow></math></div>
-<p>This branch requires <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>625</mn><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x0003D;</mo><mn>1250</mn><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>36</mn><msup><mi>&#x003BC;</mi><mn>4</mn></msup></mrow></math>. At the two ends of the wave, the hyperbolic tangent approaches opposite signs. The absolute difference between the limiting levels is therefore <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>25</mn></mrow></math></strong>. Along this branch, doubling <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> halves the characteristic width and multiplies the jump by four.</p>
-<h3>Quartic equation · A solitary pulse</h3>
-<p>Keep the quadratic ansatz and change the auxiliary equation to</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>q</mi><mn>4</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0002E;</mo></mrow></math></div>
-<p>When <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><msubsup><mi>p</mi><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>4</mn></mrow></math>, the right-hand side is a perfect square. One choice of sign gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>p</mi><mn>2</mn></msub><mo>&#x0002F;</mo><mn>2</mn><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math>, so the Riccati profiles reappear. For example, with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><msqrt><mrow><mo>&#x02212;</mo><msub><mi>p</mi><mn>2</mn></msub><mo>&#x0002F;</mo><mn>2</mn></mrow></msqrt><mo>&#x0003E;</mo><mn>0</mn></mrow></math>, we obtain the solitary pulse</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>4</mn><msup><mi>k</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup><msup><mo>sech</mo><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
-<p>where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>16</mn><msup><mi>k</mi><mn>4</mn></msup></mrow></math>. Its peak rises <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup></mrow></math> above the background. The nondegenerate quartic also admits the elliptic family below when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>g</mi><mn>2</mn><mn>3</mn></msubsup><mo>&#x02260;</mo><mn>27</mn><msubsup><mi>g</mi><mn>3</mn><mn>2</mn></msubsup></mrow></math>.</p>
-<h3>Cubic equation · Elliptic and rational waves</h3>
-<p>For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, choose <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mn>4</mn><msup><mi>q</mi><mn>3</mn></msup><mo>&#x02212;</mo><msub><mi>g</mi><mn>2</mn></msub><mi>q</mi><mo>&#x02212;</mo><msub><mi>g</mi><mn>3</mn></msub></mrow></math>. The auxiliary function now has double poles, so an affine expression <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi></mrow></math> suffices. The result is a family in terms of the Weierstrass elliptic function,</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
-<p>with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>12</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub></mrow></math> free. At <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, the elliptic expression reduces to the rational wave <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mo>&#x0002F;</mo><msup><mi>w</mi><mn>2</mn></msup></mrow></math>, valid away from <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>.</p>
-<p>These constructions overlap. Comparing their parameter conditions shows when two different auxiliary equations describe the same wave and when a new family becomes available.</p>
+
+<section id="kdv-burgers">
+  <div class="section-head">
+    <div class="section-kicker">Physical Scaling &amp; Overlapping Constructions</div>
+    <h2>One PDE, Three Simplest Equations: KdV–Burgers</h2>
+    <p class="section-lead">What happens to a shock front when dissipation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> doubles? Because SEM Solver returns symbolic formulas across the parameter space, scaling laws and limiting transitions can be read off directly without re-running numerical simulations.</p>
+  </div>
+
+  <div class="prose">
+    <div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mi>u</mi><mspace width="0.167em" /><msub><mi>u</mi><mi>x</mi></msub><mo>&#x02212;</mo><mi>&#x003BC;</mi><mspace width="0.167em" /><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0003D;</mo><mn>0</mn><mspace width="2em" /><mi>&#x027F9;</mi><mspace width="2em" /><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x02212;</mo><mi>&#x003BC;</mi><mspace width="0.167em" /><msup><mi>y</mi><mi>&#x02032;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mspace width="0.167em" /><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn><mspace width="1em" /><mo stretchy="false">&#x00028;</mo><mi>w</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>t</mi><mo>&#x02212;</mo><msub><mi>z</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+  </div>
+
+  <div class="figure-grid" aria-label="Exact KdV-Burgers profiles from Riccati, Quartic, and Cubic auxiliary equations">
+    <figure class="fig-card">
+      <div class="fig-title">Riccati · Travelling Shock Front</div>
+      <svg viewBox="0 0 276 172" role="img" aria-label="KdV-Burgers shock front for mu=1 and mu=2 showing 4x jump">
+        <rect x="34" y="26" width="212" height="122" fill="none" stroke="#cbd5e1"/>
+        <line x1="34" y1="87" x2="246" y2="87" stroke="#e2e8f0"/>
+        <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,3" points="34.0,74.3 58.4,74.4 76.7,74.5 92.0,75.0 104.2,75.6 114.8,76.5 124.0,77.7 133.1,79.2 142.3,81.1 151.4,83.3 160.6,85.6 169.7,88.0 178.9,90.1 189.6,92.4 201.8,94.5 217.0,96.4 235.3,97.8 246.0,98.4"/>
+        <polyline fill="none" stroke="#1d4ed8" stroke-width="2.4" points="34.0,36.1 88.9,36.2 101.1,36.5 110.3,37.5 117.9,39.5 124.0,42.5 130.1,47.7 136.2,55.4 142.3,65.6 148.4,77.6 154.5,90.0 160.6,101.6 166.7,111.4 172.8,119.1 180.4,126.0 189.6,131.2 201.8,134.9 220.1,137.0 246.0,137.8"/>
+        <text x="158" y="48" font-size="10" font-weight="600" fill="#1d4ed8">2μ (4× jump)</text>
+        <text x="52" y="69" font-size="9.8" fill="#64748b">μ (1×)</text>
+        <text x="140" y="164" font-size="10.2" fill="#475569" text-anchor="middle">w = z − z₀</text>
+      </svg>
+      <figcaption class="fig-caption">Doubling <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> halves the transition width and quadruples the jump <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>25</mn></mrow></math>.</figcaption>
+    </figure>
+
+    <figure class="fig-card">
+      <div class="fig-title">Quartic · Solitary Pulse (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>)</div>
+      <svg viewBox="0 0 276 172" role="img" aria-label="KdV solitary sech^2 pulse">
+        <rect x="34" y="26" width="212" height="122" fill="none" stroke="#cbd5e1"/>
+        <line x1="34" y1="140" x2="246" y2="140" stroke="#e2e8f0"/>
+        <polyline fill="none" stroke="#0f766e" stroke-width="2.4" points="34.0,139.8 55.4,138.6 70.6,135.9 81.3,131.8 90.4,125.3 98.1,116.8 105.7,104.5 113.3,88.0 120.9,68.5 128.6,49.8 134.7,39.6 139.2,36.6 140.8,36.6 145.3,39.6 151.4,49.8 159.1,68.5 166.7,88.0 174.3,104.5 181.9,116.8 189.6,125.3 198.7,131.8 209.4,135.9 224.6,138.6 246.0,139.8"/>
+        <text x="192" y="52" font-size="10" font-weight="600" fill="#0f766e">+12k² peak</text>
+        <text x="140" y="164" font-size="10.2" fill="#475569" text-anchor="middle">w = z − z₀</text>
+      </svg>
+      <figcaption class="fig-caption">Degenerate quartic factorization recovers the localized <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup><msup><mo>sech</mo><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>w</mi><mo stretchy="false">&#x00029;</mo></mrow></math> soliton.</figcaption>
+    </figure>
+
+    <figure class="fig-card">
+      <div class="fig-title">Cubic · Elliptic &amp; Rational Waves</div>
+      <svg viewBox="0 0 276 172" role="img" aria-label="Periodic elliptic cnoidal wave train">
+        <rect x="34" y="26" width="212" height="122" fill="none" stroke="#cbd5e1"/>
+        <line x1="34" y1="134.5" x2="246" y2="134.5" stroke="#e2e8f0"/>
+        <polyline fill="none" stroke="#6d28d9" stroke-width="2.2" points="34.0,123.8 41.1,133.3 45.8,134.4 51.8,130.7 57.7,119.4 63.6,96.8 69.5,64.6 74.3,44.5 76.6,41.5 79.0,44.5 83.7,64.6 89.7,96.8 95.6,119.4 101.5,130.7 107.4,134.4 113.4,132.5 119.3,123.8 125.2,104.9 131.1,74.5 135.9,50.3 139.4,41.7 140.6,41.7 144.1,50.3 148.9,74.5 154.8,104.9 160.7,123.8 166.6,132.5 172.6,134.4 178.5,130.7 184.4,119.4 190.3,96.8 196.3,64.6 201.0,44.5 203.4,41.5 205.7,44.5 210.5,64.6 216.4,96.8 222.3,119.4 228.2,130.7 234.2,134.4 240.1,132.5 246.0,123.8"/>
+        <text x="140" y="164" font-size="10.2" fill="#475569" text-anchor="middle">w = z − z₀</text>
+      </svg>
+      <figcaption class="fig-caption">Weierstrass family <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mspace width="0.167em" /><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math>, degenerating to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mo>&#x0002F;</mo><msup><mi>w</mi><mn>2</mn></msup></mrow></math> at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="regime-list prose">
+    <div class="regime">
+      <h3>Riccati equation · Travelling shock front</h3>
+      <p>With <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>p</mi><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>a</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>a</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup></mrow></math>, coefficient matching yields <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>100</mn></mrow></math> for <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math> and requires <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>625</mn><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x0003D;</mo><mn>1250</mn><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>36</mn><msup><mi>&#x003BC;</mi><mn>4</mn></msup></mrow></math>:</p>
+      <div class="solution"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mfrac><mrow><mn>3</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup></mrow><mrow><mn>25</mn></mrow></mfrac><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>2</mn><mo>&#x02212;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mo>tanh</mo><mfrac><mrow><mi>&#x003BC;</mi><mi>w</mi></mrow><mrow><mn>10</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mn>2</mn></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002E;</mo></mrow></math></div>
+      <p>Between <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x02192;</mo><mo>&#x02212;</mo><mo>&#x0221E;</mo></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x02192;</mo><mo>&#x0002B;</mo><mo>&#x0221E;</mo></mrow></math>, the level jump equals <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>25</mn></mrow></math></strong>: doubling dissipation <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> halves the front thickness and multiplies its height by four.</p>
+    </div>
+
+    <div class="regime">
+      <h3>Quartic equation · Solitary pulse</h3>
+      <p>Keeping the quadratic ansatz while switching to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>q</mi><mn>4</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>p</mi><mn>0</mn></msub></mrow></math> shows how auxiliary families overlap: when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><msubsup><mi>p</mi><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>4</mn></mrow></math>, the quartic factors into <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><mo>&#x0002F;</mo><mn>2</mn><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math>. At <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><msqrt><mrow><mo>&#x02212;</mo><msub><mi>p</mi><mn>2</mn></msub><mo>&#x0002F;</mo><mn>2</mn></mrow></msqrt><mo>&#x0003E;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>16</mn><msup><mi>k</mi><mn>4</mn></msup></mrow></math>, it yields the solitary pulse rising <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup></mrow></math> above the background:</p>
+      <div class="solution"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>4</mn><msup><mi>k</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup><msup><mo>sech</mo><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+    </div>
+
+    <div class="regime">
+      <h3>Cubic equation · Elliptic and rational waves</h3>
+      <p>For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, choosing <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mn>4</mn><msup><mi>q</mi><mn>3</mn></msup><mo>&#x02212;</mo><msub><mi>g</mi><mn>2</mn></msub><mi>q</mi><mo>&#x02212;</mo><msub><mi>g</mi><mn>3</mn></msub></mrow></math> gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math> double poles, so an affine ansatz <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi></mrow></math> suffices. Coefficient matching fixes <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>12</mn></mrow></math> with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub><mo>&#x02208;</mo><mi>&#x02102;</mi></mrow></math> free, producing both the periodic elliptic family and—at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>—its algebraic rational limit <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mo>&#x0002F;</mo><msup><mi>w</mi><mn>2</mn></msup></mrow></math>:</p>
+      <div class="solution"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mspace width="0.167em" /><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><mspace width="0.167em" /><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+    </div>
+  </div>
 </section>
-<section>
-<h2>Using SEM Solver</h2>
-<p>Inspect the coefficient equations in Mathematica, compare solution families in Python or use the local browser interface to export a derivation to LaTeX. An MCP server exposes the same solver to AI assistants.</p>
-<p>All interfaces use the Wolfram Language kernel. Symbolic calculations require an activated Wolfram Engine or Mathematica 14 or later.</p>
-<a class="start" href="https://github.com/TastyButSadly/sem-solver#quick-start">Quick start</a>
+
+<section id="workflow">
+  <div class="section-head">
+    <div class="section-kicker">Ergonomics &amp; Integration</div>
+    <h2>Five Ways to Use SEM Solver—From LaTeX Browser UI to AI Agents</h2>
+    <p class="section-lead">All interfaces drive the same symbolic Wolfram Language paclet (<code>SimplestEquation</code>), accept standard LaTeX equation input, and return verified formulas alongside ready-to-compile LaTeX derivations.</p>
+  </div>
+
+  <div class="tabs-shell">
+    <div class="tab-bar" role="tablist" aria-label="Usage interfaces">
+      <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-python" id="tab-python" type="button">Python &amp; Jupyter</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-web" id="tab-web" type="button">Browser UI (LaTeX)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-cli" id="tab-cli" type="button">Command Line</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-wolfram" id="tab-wolfram" type="button">Wolfram Language</button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-mcp" id="tab-mcp" type="button">AI Assistant (MCP)</button>
+    </div>
+
+    <div class="tab-panel" id="panel-python" role="tabpanel" aria-labelledby="tab-python">
+      <p class="tab-desc">Zero external Python dependencies. Pass equations in LaTeX or Wolfram notation; in Jupyter notebooks, <code>result</code> renders formatted LaTeX formulas and parameter conditions automatically.</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="py-code">Copy</button>
+        <pre id="py-code">from simplest_equation import Solver
+
+solver = Solver()
+
+# 1. Diagnose dominant pole order and suggested ansatzes from raw LaTeX
+pb = solver.pole_balance(r"u_t + u u_x - \mu u_{xx} + u_{xxx} = 0", target="u[x, t]", is_pde=True)
+
+# 2. Solve and verify every branch by fresh symbolic substitution
+res = solver.solve(
+    r"u_t + u u_x - \mu u_{xx} + u_{xxx} = 0",
+    target="u[x, t]",
+    is_pde=True,
+    auxiliary_equation="riccati",
+    polynomial_degree=2,
+)
+print(res.to_markdown())
+
+# 3. Export an embeddable \input{...} LaTeX report for a paper
+tex = solver.export_latex(r"u'' - 2 u^3 + 2 u = 0", auxiliary_equation="riccati")</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-web" role="tabpanel" aria-labelledby="tab-web" hidden>
+      <p class="tab-desc">Run <code>sem web</code> to open a local workspace at <code>http://127.0.0.1:8765/</code>—ideal for interactive exploration and manuscript preparation without writing code.</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="web-code">Copy</button>
+        <pre id="web-code">sem web</pre>
+      </div>
+      <div class="webui-steps">
+        <div class="webui-step"><strong>1. Live LaTeX Equation Input</strong>Type any ODE or PDE in LaTeX (<code>u_t + a u u_x + u_{xxxx} = 0</code>) with instant rendered preview.</div>
+        <div class="webui-step"><strong>2. One-Click Pole Balance</strong>Press <em>Which ansatz?</em> to inspect dominant poles and Fuchs indices, then click <em>Use &amp; Solve</em>.</div>
+        <div class="webui-step"><strong>3. Auditable Symbolic Steps</strong>Expand all 5 derivation stages: substituted ansatz, residual, polynomial system, and <code>Reduce</code> branches.</div>
+        <div class="webui-step"><strong>4. Overleaf &amp; Paper Export</strong>Copy individual LaTeX formulas, copy an embeddable <code>\input</code> fragment, or download a standalone <code>.tex</code> file.</div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
+      <p class="tab-desc">Run pole balance, multi-preset scans, fresh formula verification, and LaTeX export directly from your terminal.</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="cli-code">Copy</button>
+        <pre id="cli-code"># Compute dominant pole orders and Fuchs indices on a PDE
+sem pole-balance "u_t + a u u_x + c u_{xxx} = 0" --pde --assume "a != 0 && c != 0"
+
+# Solve with Riccati and output modular LaTeX
+sem solve "u_t + a u u_x + c u_{xxx} = 0" --pde --aux riccati --degree 2 --format latex
+
+# Scan Riccati, Bernoulli, Weierstrass cubic, and quartic presets automatically
+sem scan "u'' - 2 u^3 + 2 u = 0"
+
+# Verify any closed-form candidate by direct symbolic differentiation
+sem verify "u''[z] - 2 u[z]^3 + 2 u[z] == 0" --formula "Tanh[z]"</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-wolfram" role="tabpanel" aria-labelledby="tab-wolfram" hidden>
+      <p class="tab-desc">Load the <code>SimplestEquation</code> paclet directly in Mathematica or <code>wolframscript</code> (no Python required) for full symbolic control over custom auxiliary flows and derivative ansatzes.</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="wl-code">Copy</button>
+        <pre id="wl-code">PacletDirectoryLoad["/path/to/sem-solver/SimplestEquation"];
+Needs["SimplestEquation`"];
+
+(* Dispersive Kuramoto-Sivashinsky (p = 3) with Weierstrass cubic + derivative ansatz *)
+Clear[y, R, z, A0, A1, L, g2, g3];
+problem = CreateProblem[
+  &lt;|"Equation" -&gt; (y''''[z] + 4 y'''[z] + y''[z] + (y[z] - 1) y'[z] == 0),
+    "Target" -&gt; y[z], "Variable" -&gt; z|&gt;,
+  &lt;|"Equation" -&gt; (R'[z]^2 == 4 R[z]^3 - g2 R[z] - g3),
+    "Target" -&gt; R[z], "Parameters" -&gt; {g2, g3}|&gt;,
+  &lt;|"Relation" -&gt; A0 + A1 R[z] + L R'[z], "Coefficients" -&gt; {A0, A1, L}|&gt;
+];
+
+result = SolveProblem[problem];
+PrintSemSteps[result];           (* inspect all 5 symbolic derivation stages *)
+ToLaTeXContent[problem, result]  (* export publication-ready LaTeX *)</pre>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-mcp" role="tabpanel" aria-labelledby="tab-mcp" hidden>
+      <p class="tab-desc">Connect SEM Solver’s built-in stdio MCP server to Claude Desktop, Cursor, VS Code, or Antigravity so AI research assistants execute exact symbolic derivations and residual checks.</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="mcp-code">Copy</button>
+        <pre id="mcp-code"># Print ready-to-paste MCP configuration for your AI client
+sem mcp-config --client claude        # also: cursor, vscode, antigravity
+
+# Exposed symbolic MCP tools:
+#   sem_check_environment  · sem_pole_balance · sem_solve
+#   sem_verify_solution    · sem_export_latex</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Install Cards -->
+  <div class="install-grid">
+    <div class="install-card">
+      <h3>Install Python Package &amp; CLI</h3>
+      <p>Requires Python 3.10+ and an activated free <a href="https://www.wolfram.com/engine/">Wolfram Engine</a> or Mathematica 14+.</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="inst-pip">Copy</button>
+        <pre id="inst-pip">python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
+sem doctor
+sem web</pre>
+      </div>
+    </div>
+
+    <div class="install-card">
+      <h3>One-Prompt Setup with an AI Coding Agent</h3>
+      <p>Paste into Claude Code, Cursor, Codex, or Antigravity to install and wire MCP automatically:</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="inst-agent">Copy</button>
+        <pre id="inst-agent">Install SEM Solver from https://github.com/TastyButSadly/sem-solver.git in a local folder, connect its MCP server using `sem mcp-config`, and run `sem doctor`.</pre>
+      </div>
+    </div>
+  </div>
 </section>
-</main></body></html>
+
+<footer>
+  <div><strong>SEM Solver</strong> · Open-source under the <a href="https://github.com/TastyButSadly/sem-solver/blob/main/LICENSE">MIT License</a>. Method reference: N. A. Kudryashov, <i>Chaos, Solitons &amp; Fractals</i> 24 (2005), 1217–1231.</div>
+  <div><a href="https://github.com/TastyButSadly/sem-solver">GitHub</a> · <a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md">User Guide</a> · <a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/wolfram-guide.md">Wolfram Guide</a> · <a href="https://hub.docker.com/r/flash003/sem-solver">Docker Hub</a></div>
+</footer>
+</main>
+
+<script>
+document.querySelectorAll('[role="tab"]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const bar = btn.closest('[role="tablist"]');
+    bar.querySelectorAll('[role="tab"]').forEach(t => {
+      const active = t === btn;
+      t.setAttribute('aria-selected', active);
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !active;
+    });
+  });
+});
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const el = document.getElementById(btn.dataset.copy);
+    if (!el || !navigator.clipboard) return;
+    navigator.clipboard.writeText(el.textContent).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = prev; }, 1400);
+    });
+  });
+});
+</script>
+</body>
+</html>
