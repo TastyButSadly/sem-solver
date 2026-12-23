@@ -23,5 +23,13 @@ def typeset(match):
 
 
 page = re.sub(r"(@@|\$\$|!!)(.+?)\1", typeset, source)
-(root / "docs/index.html").write_text(page, encoding="utf-8")
-print("Built docs/index.html successfully.")
+head, _, body = page.partition("<main>")
+intro = (root / "scripts/intro.html.in").read_text(encoding="utf-8")
+home = head.replace("https://github.com/TastyButSadly/sem-solver/tree/main/examples", "examples.html")
+(root / "docs/index.html").write_text(home + intro, encoding="utf-8")
+examples = head.split("<h1>")[0] + """<h1>SEM Solver: Worked Examples</h1>
+<a href="./" class="start">Back to SEM Solver</a>
+</header>
+<main>
+""" + body
+(root / "docs/examples.html").write_text(examples, encoding="utf-8")

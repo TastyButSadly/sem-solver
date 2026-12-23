@@ -14,130 +14,35 @@
 <nav aria-label="Project resources">
 <a href="https://github.com/TastyButSadly/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
 <a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Documentation</a>
-<a href="https://github.com/TastyButSadly/sem-solver/tree/main/examples"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h5"/></svg>Examples</a>
+<a href="examples.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h5"/></svg>Examples</a>
 <a href="https://hub.docker.com/r/flash003/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Docker Hub</a>
 </nav>
 </header>
 <main>
 <section class="intro">
-<p>Which waves can a nonlinear equation support, and which parameters can vary freely? SEM Solver finds exact solutions of nonlinear ODEs and travelling waves of PDEs, together with the conditions under which they hold.</p>
-<p>A numerical approximation describes a wave for a chosen set of parameters. An exact expression can reveal how a whole family behaves. For the KdV–Burgers front below, doubling the dissipation coefficient halves the characteristic width and quadruples the jump across the front.</p>
-</section>
-<section id="method">
-<h2>The simplest equation method</h2>
-<p>N. A. Kudryashov’s method starts with a lower-order equation whose general solution is known. We write the unknown wave profile in terms of that solution, leaving a few coefficients to determine. This trial expression is called an <em>ansatz</em>.</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>p</mi><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002C;</mo><mspace width="2em" /><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>A</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002E;</mo></mrow></math></div>
-<p>Here the Riccati equation converts each derivative of <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi></mrow></math> into a polynomial in <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math>. Substitution into the original polynomial differential equation gives an identity. Matching coefficients reduces the search for an exact solution to a finite system of algebraic equations.</p>
-<p>In SEM Solver, the auxiliary equation and the ansatz are independent inputs. Change either one and the package derives the new coefficient system, solves for admissible parameter combinations and checks reconstructed formulas by substitution.</p>
-</section>
-<section id="more-constants">
-<h2>Why keep a constant free?</h2>
-<p>Consider the modified KdV travelling-wave equation</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>3</mn></msup></mrow><mrow><mn>3</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
-<p>Multiplying by <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><msup><mi>y</mi><mi>&#x02032;</mi></msup></mrow></math> and integrating shows exactly where the constants enter.</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>y</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><msup><mi>y</mi><mn>4</mn></msup></mrow><mrow><mn>6</mn></mrow></mfrac><mo>&#x0002B;</mo><msub><mi>C</mi><mn>0</mn></msub><msup><mi>y</mi><mn>2</mn></msup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>2</mn></msub><mo>&#x0002E;</mo></mrow></math></div>
-<p>An even quartic in <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi></mrow></math> has no linear term, so that choice imposes <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>. Allowing a linear term keeps <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></math> in the calculation. SEM Solver can then explore how the turning points change with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></math> while the wave speed <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub></mrow></math> stays fixed.</p>
-</section>
-<section id="comparison">
-<h2>What did the solvers find?</h2>
-<p>For fifth-order KdV, SEM Solver, GiNaCDE and an algebraic calculation in Maple all recovered two branches when given the same cubic relation. The key difference between the branches is whether the constant <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math> can vary.</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>U</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mi>&#x003B1;</mi><msup><mi>U</mi><mn>3</mn></msup><mo>&#x0002B;</mo><mi>&#x003B3;</mi><mi>U</mi><mo>&#x0002B;</mo><mi>&#x003B4;</mi><mo>&#x0002E;</mo></mrow></math></div>
-<table>
-<caption>Fifth-order KdV with wave speed 3 and zero integration constant</caption>
-<thead><tr><th scope="col">Branch</th><th scope="col"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></th><th scope="col"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B3;</mi></mrow></math></th><th scope="col"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></th></tr></thead>
-<tbody>
-<tr><th scope="row">First</th><td>−1/6</td><td>12</td><td>Free</td></tr>
-<tr><th scope="row">Second</th><td>−1/10</td><td>60/11</td><td>0</td></tr>
-</tbody></table>
-<p>Fixing <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> from the outset would still give a solution on each branch, but it would hide the freedom to vary <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math> on the first. Keeping parameters symbolic lets us see which restrictions follow from the equation itself.</p>
-<details><summary>How the comparison was made</summary>
-<p>We compared coefficients after expressing the results in the physical wave variable <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi></mrow></math>. In the tested GiNaCDE example configuration, only the first branch appeared. Changing the auxiliary search recovered both. The Maple calculation in this test solved the coefficient equations directly.</p>
-<p>For the seventh-order Sawada–Kotera equation, all three calculations recovered the three tuples <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><mo>&#x0002C;</mo><mi>&#x003B3;</mi><mo>&#x0002C;</mo><mi>&#x003B4;</mi><mo stretchy="false">&#x00029;</mo></mrow></math> <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow></math>, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>2</mn><mo>&#x0002F;</mo><mn>5</mn><mo>&#x0002C;</mo><mn>0</mn><mo>&#x0002C;</mo><mo>&#x02212;</mo><mn>10</mn><mo>&#x0002F;</mo><mn>11</mn><mo stretchy="false">&#x00029;</mo></mrow></math>.</p>
-<p>The comparison concerns only these five coefficient branches. In a separate comparison, SEM Solver and Maple’s TWSolutions matched five explicit Weierstrass profiles at fixed invariants. Matching those profiles does not establish equivalence of the full solution families.</p>
-</details>
+<p>SEM Solver finds exact solutions of nonlinear differential equations. It shows which parameters can vary freely, which must be related and whether each formula satisfies the original equation.</p>
 </section>
 <section id="examples">
-<h2>Three constructions for KdV–Burgers</h2>
-<p>SEM Solver lets you choose the auxiliary equation and the ansatz independently. To see why that matters, consider the same Korteweg–de Vries–Burgers equation in three different constructions.</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0002B;</mo><mi>u</mi><msub><mi>u</mi><mi>x</mi></msub><mo>&#x02212;</mo><mi>&#x003BC;</mi><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>u</mi><mrow><mi>x</mi><mi>x</mi><mi>x</mi></mrow></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
-<p>Write <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>y</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math> with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>t</mi></mrow></math>. Integrating once gives the profile equation</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x02212;</mo><mi>&#x003BC;</mi><msup><mi>y</mi><mi>&#x02032;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002E;</mo></mrow></math></div>
-<p>Here <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub></mrow></math> is the wave speed and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub></mrow></math> is an integration constant. In the formulas below, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x0003D;</mo><mi>z</mi><mo>&#x02212;</mo><msub><mi>z</mi><mn>0</mn></msub></mrow></math> allows an arbitrary translation.</p>
-<details open><summary>Riccati equation — A travelling front</summary>
-<p>For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mi>p</mi><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math> and a quadratic ansatz, coefficient matching gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>100</mn></mrow></math> when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math>. One exact solution is</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mfrac><mrow><mn>3</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup></mrow><mrow><mn>25</mn></mrow></mfrac><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mn>2</mn><mo>&#x02212;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mo>tanh</mo><mfrac><mrow><mi>&#x003BC;</mi><mi>w</mi></mrow><mrow><mn>10</mn></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mn>2</mn></msup><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002E;</mo></mrow></math></div>
-<p>This branch requires <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>625</mn><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x0003D;</mo><mn>1250</mn><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>36</mn><msup><mi>&#x003BC;</mi><mn>4</mn></msup></mrow></math>. At the two ends of the wave, the hyperbolic tangent approaches opposite signs. The absolute difference between the limiting levels is therefore <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>25</mn></mrow></math></strong>. Along this branch, doubling <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math> halves the characteristic width and multiplies the jump by four.</p>
-</details>
-<details><summary>Quartic equation — A solitary pulse</summary>
-<p>Keep the quadratic ansatz and change the auxiliary equation to</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>q</mi><mn>4</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>p</mi><mn>1</mn></msub><mi>q</mi><mo>&#x0002B;</mo><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0002E;</mo></mrow></math></div>
-<p>When <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><msubsup><mi>p</mi><mn>2</mn><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>4</mn></mrow></math>, the right-hand side is a perfect square. One choice of sign gives <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>q</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>p</mi><mn>2</mn></msub><mo>&#x0002F;</mo><mn>2</mn><mo>&#x02212;</mo><msup><mi>q</mi><mn>2</mn></msup></mrow></math>, so the Riccati profiles reappear. For example, with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><msqrt><mrow><mo>&#x02212;</mo><msub><mi>p</mi><mn>2</mn></msub><mo>&#x0002F;</mo><mn>2</mn></mrow></msqrt><mo>&#x0003E;</mo><mn>0</mn></mrow></math>, we obtain the solitary pulse</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>4</mn><msup><mi>k</mi><mn>2</mn></msup><mo>&#x0002B;</mo><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup><msup><mo>sech</mo><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>k</mi><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
-<p>where <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>16</mn><msup><mi>k</mi><mn>4</mn></msup></mrow></math>. Its peak rises <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><msup><mi>k</mi><mn>2</mn></msup></mrow></math> above the background. The nondegenerate quartic also admits the elliptic family below when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>g</mi><mn>2</mn><mn>3</mn></msubsup><mo>&#x02260;</mo><mn>27</mn><msubsup><mi>g</mi><mn>3</mn><mn>2</mn></msubsup></mrow></math>.</p>
-</details>
-<details><summary>Cubic equation — Elliptic and rational waves</summary>
-<p>For <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, choose <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mi>q</mi><mi>&#x02032;</mi></msup><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mn>4</mn><msup><mi>q</mi><mn>3</mn></msup><mo>&#x02212;</mo><msub><mi>g</mi><mn>2</mn></msub><mi>q</mi><mo>&#x02212;</mo><msub><mi>g</mi><mn>3</mn></msub></mrow></math>. The auxiliary function now has double poles, so an affine expression <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>q</mi></mrow></math> suffices. The result is a family in terms of the Weierstrass elliptic function,</p>
-<div class="equation"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mi>&#x02118;</mi><mo stretchy="false">&#x00028;</mo><mi>w</mi><mi>;</mi><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
-<p>with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msubsup><mi>C</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><mn>2</mn><msub><mi>C</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>12</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub></mrow></math> free. At <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0003D;</mo><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>, the elliptic expression reduces to the rational wave <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x02212;</mo><mn>12</mn><mo>&#x0002F;</mo><msup><mi>w</mi><mn>2</mn></msup></mrow></math>, valid away from <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math>.</p>
-</details>
-<p>These constructions overlap. Comparing their parameter conditions shows when two different auxiliary equations describe the same wave and when a new family becomes available.</p>
+<h2>What can an exact solution tell us?</h2>
+<p>Suppose you double the dissipation in a travelling wave. How much narrower does the front become? How much does the jump across it grow?</p>
+<p>For one family of KdV–Burgers waves, the front becomes <strong>half as wide</strong> and the jump grows <strong>fourfold</strong>. A single formula gives both predictions across the family. It also provides a reference for measuring the error of a numerical simulation.</p>
+</section>
+<section id="method">
+<h2>How the method works</h2>
+<p>N. A. Kudryashov’s simplest equation method expresses the unknown solution in terms of the known general solution of a simpler differential equation. Substitution reduces the search for the unknown coefficients to a finite system of algebraic equations.</p>
+<p>SEM Solver automates this calculation and checks the resulting formulas by substitution. You can independently choose the simpler equation and the way its solution enters the original problem. This lets you investigate which choices lead to solitary pulses, periodic waves or travelling fronts.</p>
+</section>
+<section id="comparison">
+<h2>Why keep parameters free?</h2>
+<p>In a fifth-order KdV example, one wave family requires a constant to vanish. Another lets it vary. Setting it to zero at the start would conceal that difference.</p>
+<p>SEM Solver, GiNaCDE and Maple recovered both sets of coefficient conditions when we used the same auxiliary equation. SEM Solver lets you inspect those conditions and repeat the calculation with a different choice.</p>
+<a class="start" href="examples.html#comparison">See the comparison and worked examples</a>
 </section>
 <section id="workflow">
-<h2>Run SEM Solver</h2>
-<p>Symbolic calculations require Wolfram Engine or Mathematica 14+ with an active license. Use the Wolfram Language paclet directly or install the Python interface in a Python 3.10+ virtual environment.</p>
-<details><summary>Python installation</summary><button class="copy-btn" data-copy="inst-pip">Copy</button><pre id="inst-pip">python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
-sem doctor
-sem web</pre></details>
-<details><summary>Install with an AI agent</summary><button class="copy-btn" data-copy="inst-agent">Copy</button><pre id="inst-agent">Install SEM Solver from https://github.com/TastyButSadly/sem-solver.git in a local folder, connect its MCP server using `sem mcp-config`, and run `sem doctor`.</pre></details>
-<details><summary>Python example</summary><button class="copy-btn" data-copy="py-code">Copy</button><pre id="py-code">from simplest_equation import Solver
-
-solver = Solver()
-
-# 1. Inspect pole balance and suggested ansatzes from LaTeX
-pb = solver.pole_balance(r"u_t + u u_x - \mu u_{xx} + u_{xxx} = 0", target="u[x, t]", is_pde=True)
-
-# 2. Solve and verify every branch by direct symbolic substitution
-res = solver.solve(
-    r"u_t + u u_x - \mu u_{xx} + u_{xxx} = 0",
-    target="u[x, t]",
-    is_pde=True,
-    auxiliary_equation="riccati",
-    ansatz="a0 + a1*q[z] + a2*q[z]^2",
-    coefficients="a0, a1, a2",
-)
-print(res.to_markdown())
-
-# 3. Export an embeddable \input{...} LaTeX report
-tex = solver.export_latex(r"u'' - 2 u^3 + 2 u = 0", auxiliary_equation="riccati")</pre></details>
-<details><summary>Wolfram Language example</summary><button class="copy-btn" data-copy="wl-code">Copy</button><pre id="wl-code">PacletDirectoryLoad["/path/to/sem-solver/SimplestEquation"];
-Needs["SimplestEquation`"];
-
-Clear[y, R, z, A0, A1, L, g2, g3];
-problem = CreateProblem[
-  &lt;|"Equation" -&gt; (y''''[z] + 4 y'''[z] + y''[z] + (y[z] - 1) y'[z] == 0),
-    "Target" -&gt; y[z], "Variable" -&gt; z|&gt;,
-  &lt;|"Equation" -&gt; (R'[z]^2 == 4 R[z]^3 - g2 R[z] - g3),
-    "Target" -&gt; R[z], "Parameters" -&gt; {g2, g3}|&gt;,
-  &lt;|"Relation" -&gt; A0 + A1 R[z] + L R'[z], "Coefficients" -&gt; {A0, A1, L}|&gt;
-];
-
-result = SolveProblem[problem];
-PrintSemSteps[result];
-ToLaTeXContent[result]</pre></details>
+<h2>Get started</h2>
+<p>Use SEM Solver in Mathematica, Python, a local browser or an AI assistant through MCP. Symbolic calculations require an activated Wolfram Engine or Mathematica 14 or later.</p>
+<a class="start" href="https://github.com/TastyButSadly/sem-solver#quick-start">Installation and first example</a>
 </section>
 </main>
-<script>
-document.querySelectorAll('.copy-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const el = document.getElementById(btn.dataset.copy);
-    if (!el || !navigator.clipboard) return;
-    navigator.clipboard.writeText(el.textContent).then(() => {
-      const prev = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(() => { btn.textContent = prev; }, 1400);
-    });
-  });
-});
-</script>
 </body>
 </html>

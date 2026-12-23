@@ -1,0 +1,28 @@
+<main>
+<section class="intro">
+<p>SEM Solver finds exact solutions of nonlinear differential equations. It shows which parameters can vary freely, which must be related and whether each formula satisfies the original equation.</p>
+</section>
+<section id="examples">
+<h2>What can an exact solution tell us?</h2>
+<p>Suppose you double the dissipation in a travelling wave. How much narrower does the front become? How much does the jump across it grow?</p>
+<p>For one family of KdV–Burgers waves, the front becomes <strong>half as wide</strong> and the jump grows <strong>fourfold</strong>. A single formula gives both predictions across the family. It also provides a reference for measuring the error of a numerical simulation.</p>
+</section>
+<section id="method">
+<h2>How the method works</h2>
+<p>N. A. Kudryashov’s simplest equation method expresses the unknown solution in terms of the known general solution of a simpler differential equation. Substitution reduces the search for the unknown coefficients to a finite system of algebraic equations.</p>
+<p>SEM Solver automates this calculation and checks the resulting formulas by substitution. You can independently choose the simpler equation and the way its solution enters the original problem. This lets you investigate which choices lead to solitary pulses, periodic waves or travelling fronts.</p>
+</section>
+<section id="comparison">
+<h2>Why keep parameters free?</h2>
+<p>In a fifth-order KdV example, one wave family requires a constant to vanish. Another lets it vary. Setting it to zero at the start would conceal that difference.</p>
+<p>SEM Solver, GiNaCDE and Maple recovered both sets of coefficient conditions when we used the same auxiliary equation. SEM Solver lets you inspect those conditions and repeat the calculation with a different choice.</p>
+<a class="start" href="examples.html#comparison">See the comparison and worked examples</a>
+</section>
+<section id="workflow">
+<h2>Get started</h2>
+<p>Use SEM Solver in Mathematica, Python, a local browser or an AI assistant through MCP. Symbolic calculations require an activated Wolfram Engine or Mathematica 14 or later.</p>
+<a class="start" href="https://github.com/TastyButSadly/sem-solver#quick-start">Installation and first example</a>
+</section>
+</main>
+</body>
+</html>
