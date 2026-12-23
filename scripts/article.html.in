@@ -48,52 +48,106 @@
     <p class="section-lead">When you solve a parametric ODE or PDE with built-in travelling-wave routines (<code>PDEtools:-TWSolutions</code> in Maple or <code>F_expansion</code> in GiNaCDE), extra restrictions get imposed silently—shrinking the dimension of the solution family. Below is a direct comparison of which constants stay free on verified nonlinear equations.</p>
   </div>
 
-  <div class="table-wrap">
-    <table>
+  <div class="table-wrap table-wide">
+    <table class="cmp-table">
       <thead>
         <tr>
-          <th>Equation (ODE parameters)</th>
-          <th>Free constants in<br>Maple <code>TWSolutions</code></th>
-          <th>Free constants in<br>GiNaCDE (<code>F_expansion</code>)</th>
-          <th>Free constants in<br>SEM Solver</th>
-          <th>Why SEM Solver is wider</th>
+          <th>Equation</th>
+          <th class="col-sem">SEM Solver</th>
+          <th>Maple <code>TWSolutions</code></th>
+          <th>GiNaCDE (<code>F_expansion</code>)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Modified KdV</strong><br>@@y'' + \frac{y^3}{3} - C_0 y + C_1 = 0@@</td>
-          <td><span class="badge-part">@@C_0, C_2@@</span><br><small>forces @@C_1 = 0@@</small></td>
-          <td><span class="badge-part">@@C_0, C_2@@</span><br><small>explicit only for @@C_1 = 0@@</small></td>
-          <td><span class="badge-yes">@@C_0, C_1, C_2@@</span><br><small>all 3 free (@@\dim +1@@)</small></td>
-          <td>Integrates skewed quartic @@p_1 \ne 0@@</td>
+          <td>
+            <strong>Modified KdV</strong><br>
+            <span class="eq-sub">@@y'' + \frac{y^3}{3} - C_0 y + C_1 = 0@@</span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes">@@C_0,\; C_1,\; C_2@@ all free</span>
+            <div class="cell-note">Integrates the skewed quartic @@p_1 \ne 0@@ (@@\dim +1@@)</div>
+          </td>
+          <td>
+            <span class="badge-part">@@C_0,\; C_2@@</span>
+            <div class="cell-note">Forces @@C_1 = 0@@ in elliptic modes</div>
+          </td>
+          <td>
+            <span class="badge-part">@@C_0,\; C_2@@</span>
+            <div class="cell-note">Explicit only when @@C_1 = 0@@</div>
+          </td>
         </tr>
         <tr>
-          <td><strong>Dispersive Kuramoto–Sivashinsky</strong><br>@@y'''' + \sigma y''' + y'' + (a y - C_0) y' = 0@@</td>
-          <td><span class="badge-no">0 elliptic</span><br><small>at @@a \ne 0@@</small></td>
-          <td><span class="badge-no">0 elliptic</span><br><small>at @@a \ne 0@@</small></td>
-          <td><span class="badge-yes">@@a, C_0, g_3@@</span><br><small>at @@\sigma = \pm 4@@</small></td>
-          <td>Uses derivative ansatz @@A_0 + A_1 R + L R'@@</td>
+          <td>
+            <strong>Kuramoto–Sivashinsky</strong><br>
+            <span class="eq-sub">@@y'''' + \sigma y''' + y'' + (a y - C_0) y' = 0@@</span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes">@@a,\; C_0,\; g_3@@ free</span>
+            <div class="cell-note">Elliptic family at @@\sigma = \pm 4@@ via @@A_0 + A_1 R + L R'@@</div>
+          </td>
+          <td>
+            <span class="badge-part">@@\tanh@@ pairs only</span>
+            <div class="cell-note">No elliptic @@g_3@@ branch for @@a \ne 0@@</div>
+          </td>
+          <td>
+            <span class="badge-part">@@\tanh@@ pairs only</span>
+            <div class="cell-note">Fixed series without @@R'@@ term</div>
+          </td>
         </tr>
         <tr>
-          <td><strong>Extended KdV–Burgers (Eq. 4)</strong><br>@@(\alpha,\beta,C_0,\delta,\mu,\nu),\; \nu \ne 0@@</td>
-          <td><span class="badge-part">@@p_1 = 0@@ only</span><br><small>forces @@\beta=0@@ or @@6C_0\nu+1=0@@</small></td>
-          <td><span class="badge-part">@@p_1 = 0@@ only</span><br><small>drops @@p_0 = 0@@</small></td>
-          <td><span class="badge-yes">@@p_1 \in \mathbb{C}@@ free</span><br><small>full 2D @@(C_0\nu, \beta)@@ plane</small></td>
-          <td>Keeps odd quartic term @@p_1 \ne 0@@ and @@p_0 = 0@@</td>
+          <td>
+            <strong>Extended KdV–Burgers (Eq. 4)</strong><br>
+            <span class="eq-sub">@@(\alpha,\beta,C_0,\delta,\mu,\nu),\quad \nu \ne 0@@</span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes">@@p_1 \in \mathbb{C}@@ free</span>
+            <div class="cell-note">Covers the full 2D @@(C_0\nu, \beta)@@ plane and @@p_0 = 0@@</div>
+          </td>
+          <td>
+            <span class="badge-part">@@p_1 = 0@@ only</span>
+            <div class="cell-note">Restricts to @@\beta = 0@@ or @@6C_0\nu + 1 = 0@@</div>
+          </td>
+          <td>
+            <span class="badge-part">@@p_1 = 0@@ only</span>
+            <div class="cell-note">Drops @@p_0 = 0@@ and odd quartics</div>
+          </td>
         </tr>
         <tr>
-          <td><strong>KdV–Burgers + source (Eqs. 3 &amp; 10)</strong><br>@@(\alpha,\beta,C_0,\mu)@@</td>
-          <td><span class="badge-no">0 non-constant</span><br><small>on @@C_0 = -\mu^2/6@@</small></td>
-          <td><span class="badge-no">0 non-constant</span><br><small>on @@C_0 = -\mu^2/6@@</small></td>
-          <td><span class="badge-yes">@@\mu \ne 0@@ free</span><br><small>rational @@-12/w^2 - 2\mu/w@@</small></td>
-          <td>Retains boundary stratum @@p_0 = 0@@</td>
+          <td>
+            <strong>KdV–Burgers + source (Eqs. 3 &amp; 10)</strong><br>
+            <span class="eq-sub">@@(\alpha,\beta,C_0,\mu)@@</span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes">@@\mu \ne 0@@ free</span>
+            <div class="cell-note">Keeps @@-12/w^2 - 2\mu/w@@ on @@C_0 = -\mu^2/6@@ (@@p_0 = 0@@)</div>
+          </td>
+          <td>
+            <span class="badge-part">Generic @@p_0 \ne 0@@</span>
+            <div class="cell-note">Collapses to a constant on @@C_0 = -\mu^2/6@@</div>
+          </td>
+          <td>
+            <span class="badge-part">Generic @@p_0 \ne 0@@</span>
+            <div class="cell-note">Returns constant at @@p_0 = 0@@</div>
+          </td>
         </tr>
         <tr>
-          <td><strong>Higher-order PDEs (Eqs. 7 &amp; 14)</strong><br>6–7 parameters, @@\delta \ne 0@@</td>
-          <td><span class="badge-no"><code>Rif</code> timeout</span><br><small>&gt;30 s, no <code>tanh</code> branch</small></td>
-          <td><span class="badge-part">Divides by pivots</span><br><small>drops @@p_0=0, p_1\ne 0@@</small></td>
-          <td><span class="badge-yes">@@\dim\Theta = 5\text{–}6@@</span><br><small>solved in &lt; 0.5 s</small></td>
-          <td>Pivot-safe projection over @@\mathbb{C}@@</td>
+          <td>
+            <strong>Higher-order PDE (Eqs. 6 &amp; 13)</strong><br>
+            <span class="eq-sub">@@(a,b,C_0,\sigma),\quad b \ne 0@@</span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes">@@\sigma,\; g_2,\; g_3@@ free</span>
+            <div class="cell-note">Keeps @@p_0 = 0@@ branch at @@3a = b\sigma@@ and explicit @@\wp@@</div>
+          </td>
+          <td>
+            <span class="badge-part">@@p_0 \ne 0@@ only</span>
+            <div class="cell-note">Misses @@p_0 = 0@@ and @@C_0 = 0@@ on PDE</div>
+          </td>
+          <td>
+            <span class="badge-part">Even / @@g_3 = 0@@</span>
+            <div class="cell-note">Drops @@p_0 = 0@@; implicit ODE for @@g_3 \ne 0@@</div>
+          </td>
         </tr>
       </tbody>
     </table>

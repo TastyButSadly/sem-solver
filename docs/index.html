@@ -48,52 +48,106 @@
     <p class="section-lead">When you solve a parametric ODE or PDE with built-in travelling-wave routines (<code>PDEtools:-TWSolutions</code> in Maple or <code>F_expansion</code> in GiNaCDE), extra restrictions get imposed silently—shrinking the dimension of the solution family. Below is a direct comparison of which constants stay free on verified nonlinear equations.</p>
   </div>
 
-  <div class="table-wrap">
-    <table>
+  <div class="table-wrap table-wide">
+    <table class="cmp-table">
       <thead>
         <tr>
-          <th>Equation (ODE parameters)</th>
-          <th>Free constants in<br>Maple <code>TWSolutions</code></th>
-          <th>Free constants in<br>GiNaCDE (<code>F_expansion</code>)</th>
-          <th>Free constants in<br>SEM Solver</th>
-          <th>Why SEM Solver is wider</th>
+          <th>Equation</th>
+          <th class="col-sem">SEM Solver</th>
+          <th>Maple <code>TWSolutions</code></th>
+          <th>GiNaCDE (<code>F_expansion</code>)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Modified KdV</strong><br><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>3</mn></msup></mrow><mrow><mn>3</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></td>
-          <td><span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>2</mn></msub></mrow></math></span><br><small>forces <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>2</mn></msub></mrow></math></span><br><small>explicit only for <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mn>2</mn></msub></mrow></math></span><br><small>all 3 free (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>dim</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math>)</small></td>
-          <td>Integrates skewed quartic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math></td>
+          <td>
+            <strong>Modified KdV</strong><br>
+            <span class="eq-sub"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>y</mi><mn>3</mn></msup></mrow><mrow><mn>3</mn></mrow></mfrac><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>y</mi><mo>&#x0002B;</mo><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>2</mn></msub></mrow></math> all free</span>
+            <div class="cell-note">Integrates the skewed quartic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math> (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>dim</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math>)</div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>2</mn></msub></mrow></math></span>
+            <div class="cell-note">Forces <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> in elliptic modes</div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>2</mn></msub></mrow></math></span>
+            <div class="cell-note">Explicit only when <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></div>
+          </td>
         </tr>
         <tr>
-          <td><strong>Dispersive Kuramoto–Sivashinsky</strong><br><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>&#x02057;</mi></msup><mo>&#x0002B;</mo><mi>&#x003C3;</mi><msup><mi>y</mi><mi>&#x02034;</mi></msup><mo>&#x0002B;</mo><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>a</mi><mi>y</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><msup><mi>y</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mn>0</mn></mrow></math></td>
-          <td><span class="badge-no">0 elliptic</span><br><small>at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-no">0 elliptic</span><br><small>at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mn>3</mn></msub></mrow></math></span><br><small>at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x000B1;</mi><mn>4</mn></mrow></math></small></td>
-          <td>Uses derivative ansatz <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>R</mi><mo>&#x0002B;</mo><mi>L</mi><msup><mi>R</mi><mi>&#x02032;</mi></msup></mrow></math></td>
+          <td>
+            <strong>Kuramoto–Sivashinsky</strong><br>
+            <span class="eq-sub"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>&#x02057;</mi></msup><mo>&#x0002B;</mo><mi>&#x003C3;</mi><msup><mi>y</mi><mi>&#x02034;</mi></msup><mo>&#x0002B;</mo><msup><mi>y</mi><mi>&#x02033;</mi></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>a</mi><mi>y</mi><mo>&#x02212;</mo><msub><mi>C</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><msup><mi>y</mi><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>g</mi><mn>3</mn></msub></mrow></math> free</span>
+            <div class="cell-note">Elliptic family at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x000B1;</mi><mn>4</mn></mrow></math> via <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>A</mi><mn>1</mn></msub><mi>R</mi><mo>&#x0002B;</mo><mi>L</mi><msup><mi>R</mi><mi>&#x02032;</mi></msup></mrow></math></div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>tanh</mo></mrow></math> pairs only</span>
+            <div class="cell-note">No elliptic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub></mrow></math> branch for <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>tanh</mo></mrow></math> pairs only</span>
+            <div class="cell-note">Fixed series without <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>R</mi><mi>&#x02032;</mi></msup></mrow></math> term</div>
+          </td>
         </tr>
         <tr>
-          <td><strong>Extended KdV–Burgers (Eq. 4)</strong><br><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><mo>&#x0002C;</mo><mi>&#x003B2;</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mi>&#x003B4;</mi><mo>&#x0002C;</mo><mi>&#x003BC;</mi><mo>&#x0002C;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="0.278em" /><mi>&#x003BD;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></td>
-          <td><span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> only</span><br><small>forces <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> or <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><msub><mi>C</mi><mn>0</mn></msub><mi>&#x003BD;</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0003D;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> only</span><br><small>drops <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02208;</mo><mi>&#x02102;</mi></mrow></math> free</span><br><small>full 2D <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>&#x003BD;</mi><mo>&#x0002C;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo></mrow></math> plane</small></td>
-          <td>Keeps odd quartic term <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></td>
+          <td>
+            <strong>Extended KdV–Burgers (Eq. 4)</strong><br>
+            <span class="eq-sub"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><mo>&#x0002C;</mo><mi>&#x003B2;</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mi>&#x003B4;</mi><mo>&#x0002C;</mo><mi>&#x003BC;</mi><mo>&#x0002C;</mo><mi>&#x003BD;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003BD;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02208;</mo><mi>&#x02102;</mi></mrow></math> free</span>
+            <div class="cell-note">Covers the full 2D <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>C</mi><mn>0</mn></msub><mi>&#x003BD;</mi><mo>&#x0002C;</mo><mi>&#x003B2;</mi><mo stretchy="false">&#x00029;</mo></mrow></math> plane and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> only</span>
+            <div class="cell-note">Restricts to <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math> or <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><msub><mi>C</mi><mn>0</mn></msub><mi>&#x003BD;</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0003D;</mo><mn>0</mn></mrow></math></div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> only</span>
+            <div class="cell-note">Drops <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and odd quartics</div>
+          </td>
         </tr>
         <tr>
-          <td><strong>KdV–Burgers + source (Eqs. 3 &amp; 10)</strong><br><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><mo>&#x0002C;</mo><mi>&#x003B2;</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></td>
-          <td><span class="badge-no">0 non-constant</span><br><small>on <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>6</mn></mrow></math></small></td>
-          <td><span class="badge-no">0 non-constant</span><br><small>on <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>6</mn></mrow></math></small></td>
-          <td><span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math> free</span><br><small>rational <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>12</mn><mo>&#x0002F;</mo><msup><mi>w</mi><mn>2</mn></msup><mo>&#x02212;</mo><mn>2</mn><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mi>w</mi></mrow></math></small></td>
-          <td>Retains boundary stratum <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></td>
+          <td>
+            <strong>KdV–Burgers + source (Eqs. 3 &amp; 10)</strong><br>
+            <span class="eq-sub"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><mo>&#x0002C;</mo><mi>&#x003B2;</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math> free</span>
+            <div class="cell-note">Keeps <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>12</mn><mo>&#x0002F;</mo><msup><mi>w</mi><mn>2</mn></msup><mo>&#x02212;</mo><mn>2</mn><mi>&#x003BC;</mi><mo>&#x0002F;</mo><mi>w</mi></mrow></math> on <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>6</mn></mrow></math> (<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>)</div>
+          </td>
+          <td>
+            <span class="badge-part">Generic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math></span>
+            <div class="cell-note">Collapses to a constant on <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><msup><mi>&#x003BC;</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>6</mn></mrow></math></div>
+          </td>
+          <td>
+            <span class="badge-part">Generic <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math></span>
+            <div class="cell-note">Returns constant at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></div>
+          </td>
         </tr>
         <tr>
-          <td><strong>Higher-order PDEs (Eqs. 7 &amp; 14)</strong><br>6–7 parameters, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></td>
-          <td><span class="badge-no"><code>Rif</code> timeout</span><br><small>&gt;30 s, no <code>tanh</code> branch</small></td>
-          <td><span class="badge-part">Divides by pivots</span><br><small>drops <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn><mo>&#x0002C;</mo><msub><mi>p</mi><mn>1</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math></small></td>
-          <td><span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>dim</mi><mi>&#x00398;</mi><mo>&#x0003D;</mo><mn>5</mn><mtext>–</mtext><mn>6</mn></mrow></math></span><br><small>solved in &lt; 0.5 s</small></td>
-          <td>Pivot-safe projection over <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02102;</mi></mrow></math></td>
+          <td>
+            <strong>Higher-order PDE (Eqs. 6 &amp; 13)</strong><br>
+            <span class="eq-sub"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo>&#x0002C;</mo><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mi>&#x003C3;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="1em" /><mi>b</mi><mo>&#x02260;</mo><mn>0</mn></mrow></math></span>
+          </td>
+          <td class="col-sem">
+            <span class="badge-yes"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>g</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>g</mi><mn>3</mn></msub></mrow></math> free</span>
+            <div class="cell-note">Keeps <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> branch at <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mi>a</mi><mo>&#x0003D;</mo><mi>b</mi><mi>&#x003C3;</mi></mrow></math> and explicit <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02118;</mi></mrow></math></div>
+          </td>
+          <td>
+            <span class="badge-part"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math> only</span>
+            <div class="cell-note">Misses <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math> on PDE</div>
+          </td>
+          <td>
+            <span class="badge-part">Even / <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>
+            <div class="cell-note">Drops <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>0</mn></mrow></math>; implicit ODE for <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mn>3</mn></msub><mo>&#x02260;</mo><mn>0</mn></mrow></math></div>
+          </td>
         </tr>
       </tbody>
     </table>
