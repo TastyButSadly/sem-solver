@@ -101,17 +101,22 @@ tr:last-child td{border-bottom:none}
 .witness-bar{margin-top:14px;padding:10px 14px;border-radius:9px;background:var(--surface);border:1px solid var(--border);font-size:14.2px;color:var(--muted)}
 .witness-bar strong{color:var(--ink-strong)}
 
-/* SVG Figures */
-.figure-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
-.fig-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:13px 13px 11px}
-.fig-title{font-size:13.4px;font-weight:640;color:var(--ink-strong);margin:0 0 6px;text-align:center}
-.fig-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--border);border-radius:8px}
-.fig-caption{font-size:12.6px;line-height:1.45;color:var(--muted);margin:8px 0 0;text-align:center}
-
-/* KdV-Burgers 3 Cards */
-.regime-list{display:grid;gap:18px;margin-top:20px}
-.regime{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px}
-.regime h3{margin-top:0}
+/* Free-constants dimension bars */
+.dim-card{background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;padding:20px 22px;margin:22px 0}
+.dim-title{font-size:13.6px;font-weight:660;color:var(--ink-strong);margin:0 0 14px;letter-spacing:-.01em}
+.dim-row{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--border)}
+.dim-row:first-of-type{border-top:none;padding-top:2px}
+.dim-row:last-child{padding-bottom:2px}
+.dim-label{font-size:14.2px;line-height:1.38;color:var(--ink-strong)}
+.dim-label small{color:var(--muted);font-size:12.6px}
+.dim-bars{display:grid;gap:7px}
+.bar-line{display:grid;grid-template-columns:120px 1fr 165px;gap:10px;align-items:center;font-size:12.8px}
+.bar-name{color:var(--muted);font-weight:560}
+.bar-track{height:11px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px}
+.bar-other{background:#f59e0b}
+.bar-sem{background:#16a34a}
+.bar-val{font-weight:620;color:var(--ink-strong);white-space:nowrap}
 
 /* Interactive Workflow Tabs */
 .tabs-shell{border:1px solid var(--border-strong);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.04);margin-top:22px}
@@ -142,13 +147,16 @@ tr:last-child td{border-bottom:none}
 footer{margin-top:58px;padding-top:24px;border-top:1px solid var(--border);font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 @media(max-width:860px){
-  .pillars,.figure-grid,.vs-grid,.install-grid{grid-template-columns:1fr}
+  .pillars,.vs-grid,.install-grid,.dim-row{grid-template-columns:1fr}
   .pipeline{grid-template-columns:1fr 1fr}
 }
 @media(max-width:600px){
   main{width:92%}
   header{margin:34px auto 32px}
   .pipeline,.webui-steps{grid-template-columns:1fr}
+  .bar-line{grid-template-columns:1fr 1fr;gap:4px 8px}
+  .bar-track{grid-column:1 / -1;order:3}
+  .bar-val{text-align:right}
   nav{gap:7px}
   nav a{font-size:14px;padding:8px 14px}
   .case-card,.regime,.tab-panel{padding:17px 16px}

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SEM Solver | Symbolic construction and verification of exact nonlinear waves</title>
-<meta name="description" content="SEM Solver automates N. A. Kudryashov's simplest equation method with decoupled auxiliary ODEs and ansatzes, pivot-safe parametric branching, symbolic substitution verification, LaTeX export, and MCP integration.">
+<title>SEM Solver | Exact nonlinear waves with more free parameters</title>
+<meta name="description" content="SEM Solver automates N. A. Kudryashov's simplest equation method with decoupled auxiliary ODEs and ansatzes, pivot-safe parametric branching, symbolic verification, and LaTeX export.">
 <link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header>
 <div class="eyebrow">Open-Source Symbolic PDE &amp; ODE Solver · Wolfram Language + Python + MCP</div>
-<h1>SEM Solver: Exact Nonlinear Waves Beyond Fixed Ansatz Templates</h1>
-<p class="subtitle">Automates <strong>N. A. Kudryashov’s Simplest Equation Method</strong> to construct, classify, and symbolically verify closed-form solutions of parametric ODEs and PDEs—recovering derivative-coupled elliptic families and singular boundary strata that fixed-template CAS solvers miss.</p>
+<h1>SEM Solver: Exact Nonlinear Waves With More Free Parameters</h1>
+<p class="subtitle">Automates <strong>N. A. Kudryashov’s Simplest Equation Method</strong> to construct, classify, and verify closed-form solutions of parametric ODEs and PDEs—preserving free constants and parameter branches that fixed-template CAS solvers drop.</p>
 <nav aria-label="Project resources">
 <a href="https://github.com/TastyButSadly/sem-solver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>GitHub</a>
-<a href="#beyond-templates" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>Why It Finds More</a>
+<a href="#more-constants" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg>Free-Constants Comparison</a>
 <a href="#workflow" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m7 0h5"/></svg>Try &amp; Install</a>
 <a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Docs</a>
 <a href="https://hub.docker.com/r/flash003/sem-solver" class="nav-secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></svg>Docker Hub</a>
@@ -25,27 +25,143 @@
 <main>
 <div class="pillars">
   <div class="pillar">
-    <div class="pillar-tag">1 · Wider Solution Classes</div>
+    <div class="pillar-tag">1 · More Free Constants</div>
     <h3>Decoupled ODE &amp; Ansatz</h3>
-    <p>Choose the auxiliary differential equation and the trial substitution @@u=\Phi(z,q,q')@@ independently—unlocking derivative terms @@q'@@, logarithmic derivatives @@q'/q@@, Laurent poles, and general skewed quartics.</p>
+    <p>Choose the auxiliary equation and trial substitution @@u=\Phi(z,q,q')@@ independently—allowing derivative terms @@q'@@, logarithmic derivatives @@q'/q@@, Laurent poles, and skewed quartics with @@p_1 \ne 0@@.</p>
   </div>
   <div class="pillar">
-    <div class="pillar-tag">2 · Complete Parameter Strata</div>
-    <h3>No Lost Boundary Branches</h3>
-    <p>Pivot-safe algebraic projection solves multi-parameter systems over @@\mathbb{C}@@ without dividing by symbolic parameters, preserving zero-discriminant rational limits (@@p_0=0@@, @@g_2^3=27g_3^2@@) alongside generic waves.</p>
+    <div class="pillar-tag">2 · No Dropped Branches</div>
+    <h3>Pivot-Safe Branching</h3>
+    <p>Solves coefficient systems over @@\mathbb{C}@@ without dividing by symbolic parameters, keeping boundary strata (@@p_0=0@@, @@g_2^3=27g_3^2@@) alongside generic solution families.</p>
   </div>
   <div class="pillar">
-    <div class="pillar-tag">3 · Verified &amp; Ready to Publish</div>
-    <h3>Fresh Substitution + LaTeX</h3>
-    <p>Every candidate formula is re-differentiated symbolically in both the target and auxiliary equations, with all 5 intermediate stages inspectable and one-click modular LaTeX export for manuscripts.</p>
+    <div class="pillar-tag">3 · Verified &amp; Convenient</div>
+    <h3>Substitution Check + LaTeX</h3>
+    <p>Every formula is substituted back into both the original and auxiliary equations, with all 5 intermediate stages inspectable and one-click LaTeX export.</p>
   </div>
 </div>
 
+<section id="more-constants">
+  <div class="section-head">
+    <div class="section-kicker">Why It Matters</div>
+    <h2>More Free Constants Than Standard CAS Solvers</h2>
+    <p class="section-lead">When you solve a parametric ODE or PDE with built-in travelling-wave routines (<code>PDEtools:-TWSolutions</code> in Maple or <code>F_expansion</code> in GiNaCDE), extra restrictions get imposed silently—shrinking the dimension of the solution family. Below is a direct comparison of which constants stay free on verified nonlinear equations.</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Equation (ODE parameters)</th>
+          <th>Free constants in<br>Maple <code>TWSolutions</code></th>
+          <th>Free constants in<br>GiNaCDE (<code>F_expansion</code>)</th>
+          <th>Free constants in<br>SEM Solver</th>
+          <th>Why SEM Solver is wider</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Modified KdV</strong><br>@@y'' + \frac{y^3}{3} - C_0 y + C_1 = 0@@</td>
+          <td><span class="badge-part">@@C_0, C_2@@</span><br><small>forces @@C_1 = 0@@</small></td>
+          <td><span class="badge-part">@@C_0, C_2@@</span><br><small>explicit only for @@C_1 = 0@@</small></td>
+          <td><span class="badge-yes">@@C_0, C_1, C_2@@</span><br><small>all 3 free (@@\dim +1@@)</small></td>
+          <td>Integrates skewed quartic @@p_1 \ne 0@@</td>
+        </tr>
+        <tr>
+          <td><strong>Dispersive Kuramoto–Sivashinsky</strong><br>@@y'''' + \sigma y''' + y'' + (a y - C_0) y' = 0@@</td>
+          <td><span class="badge-no">0 elliptic</span><br><small>at @@a \ne 0@@</small></td>
+          <td><span class="badge-no">0 elliptic</span><br><small>at @@a \ne 0@@</small></td>
+          <td><span class="badge-yes">@@a, C_0, g_3@@</span><br><small>at @@\sigma = \pm 4@@</small></td>
+          <td>Uses derivative ansatz @@A_0 + A_1 R + L R'@@</td>
+        </tr>
+        <tr>
+          <td><strong>Extended KdV–Burgers (Eq. 4)</strong><br>@@(\alpha,\beta,C_0,\delta,\mu,\nu),\; \nu \ne 0@@</td>
+          <td><span class="badge-part">@@p_1 = 0@@ only</span><br><small>forces @@\beta=0@@ or @@6C_0\nu+1=0@@</small></td>
+          <td><span class="badge-part">@@p_1 = 0@@ only</span><br><small>drops @@p_0 = 0@@</small></td>
+          <td><span class="badge-yes">@@p_1 \in \mathbb{C}@@ free</span><br><small>full 2D @@(C_0\nu, \beta)@@ plane</small></td>
+          <td>Keeps odd quartic term @@p_1 \ne 0@@ and @@p_0 = 0@@</td>
+        </tr>
+        <tr>
+          <td><strong>KdV–Burgers + source (Eqs. 3 &amp; 10)</strong><br>@@(\alpha,\beta,C_0,\mu)@@</td>
+          <td><span class="badge-no">0 non-constant</span><br><small>on @@C_0 = -\mu^2/6@@</small></td>
+          <td><span class="badge-no">0 non-constant</span><br><small>on @@C_0 = -\mu^2/6@@</small></td>
+          <td><span class="badge-yes">@@\mu \ne 0@@ free</span><br><small>rational @@-12/w^2 - 2\mu/w@@</small></td>
+          <td>Retains boundary stratum @@p_0 = 0@@</td>
+        </tr>
+        <tr>
+          <td><strong>Higher-order PDEs (Eqs. 7 &amp; 14)</strong><br>6–7 parameters, @@\delta \ne 0@@</td>
+          <td><span class="badge-no"><code>Rif</code> timeout</span><br><small>&gt;30 s, no <code>tanh</code> branch</small></td>
+          <td><span class="badge-part">Divides by pivots</span><br><small>drops @@p_0=0, p_1\ne 0@@</small></td>
+          <td><span class="badge-yes">@@\dim\Theta = 5\text{–}6@@</span><br><small>solved in &lt; 0.5 s</small></td>
+          <td>Pivot-safe projection over @@\mathbb{C}@@</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Clean Dimension Bar Visual (pure HTML/CSS, razor sharp at any size) -->
+  <div class="dim-card">
+    <div class="dim-title">Number of free continuous constants in the verified solution family</div>
+    <div class="dim-row">
+      <div class="dim-label"><strong>Modified KdV</strong><br><small>Quartic / elliptic branch (@@C_0, C_1, C_2@@)</small></div>
+      <div class="dim-bars">
+        <div class="bar-line"><span class="bar-name">Maple / GiNaCDE</span><div class="bar-track"><div class="bar-fill bar-other" style="width:66.6%"></div></div><span class="bar-val">2 free (@@C_1=0@@)</span></div>
+        <div class="bar-line"><span class="bar-name">SEM Solver</span><div class="bar-track"><div class="bar-fill bar-sem" style="width:100%"></div></div><span class="bar-val">3 free (all @@C_1\in\mathbb{C}@@)</span></div>
+      </div>
+    </div>
+    <div class="dim-row">
+      <div class="dim-label"><strong>Kuramoto–Sivashinsky</strong><br><small>Elliptic branch at @@a \ne 0@@ (@@a, C_0, g_3@@)</small></div>
+      <div class="dim-bars">
+        <div class="bar-line"><span class="bar-name">Maple / GiNaCDE</span><div class="bar-track"><div class="bar-fill bar-other" style="width:2%"></div></div><span class="bar-val">0 elliptic solutions</span></div>
+        <div class="bar-line"><span class="bar-name">SEM Solver</span><div class="bar-track"><div class="bar-fill bar-sem" style="width:100%"></div></div><span class="bar-val">3 free (@@a, C_0, g_3@@)</span></div>
+      </div>
+    </div>
+    <div class="dim-row">
+      <div class="dim-label"><strong>Extended KdV–Burgers (Eq. 4)</strong><br><small>Quartic slice (@@C_0\nu, \beta, p_0, p_1@@)</small></div>
+      <div class="dim-bars">
+        <div class="bar-line"><span class="bar-name">Maple / GiNaCDE</span><div class="bar-track"><div class="bar-fill bar-other" style="width:50%"></div></div><span class="bar-val">@@p_1=0@@ (1D skeleton)</span></div>
+        <div class="bar-line"><span class="bar-name">SEM Solver</span><div class="bar-track"><div class="bar-fill bar-sem" style="width:100%"></div></div><span class="bar-val">@@p_1\in\mathbb{C}@@ (full 2D)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Concrete mKdV Formula Example -->
+  <article class="case-card featured">
+    <div class="case-header">
+      <h3>Example: Keeping @@C_1@@ Free in Modified KdV</h3>
+      <span class="case-badge">3 Free Constants vs 2</span>
+    </div>
+    $$u_t + u^2 u_x + u_{xxx} = 0 \qquad \Longrightarrow \qquad y'' + \frac{y^3}{3} - C_0 y + C_1 = 0.$$
+    <div class="vs-grid">
+      <div class="vs-box vs-other">
+        <div class="vs-title">Standard <code>JacobiSN</code> / <code>jacobiElip024</code></div>
+        <p>Only integrates the even quartic @@(R')^2 = R^4 + p_2 R^2 + p_0@@ (@@p_1 = 0@@). That forces <strong>@@C_1 = 0@@</strong>, losing one full free constant.</p>
+      </div>
+      <div class="vs-box vs-sem">
+        <div class="vs-title">SEM Solver (General Quartic @@p_1 \ne 0@@)</div>
+        <p>Keeps <strong>@@C_0, C_1, C_2 \in \mathbb{C}@@ all free</strong>, with @@g_2 = \tfrac{C_0^2}{12} - \tfrac{C_2}{6}@@ and @@g_3 = \tfrac{C_1^2}{24} - \tfrac{C_0 C_2}{36} - \tfrac{C_0^3}{216}@@.</p>
+      </div>
+    </div>
+    !!y(z) = i\sqrt{6}\,\frac{2\left(\wp(w;g_2,g_3) - \frac{C_0}{12}\right)^2 + \frac{C_2}{12}}{\pm\wp'(w;g_2,g_3) + \frac{i\,C_1}{2\sqrt{6}}}.!!
+  </article>
+
+  <!-- Concrete KS Formula Example -->
+  <article class="case-card">
+    <div class="case-header">
+      <h3>Example: Keeping @@g_3@@ Free in Kuramoto–Sivashinsky</h3>
+      <span class="case-badge">Derivative Ansatz @@A_0 + A_1 R + L R'@@</span>
+    </div>
+    $$u_t + a u u_x + u_{xx} + \sigma u_{xxx} + u_{xxxx} = 0 \qquad (a \ne 0).$$
+    <p>A pure polynomial in @@\wp@@ only has even poles (@@w^{-2}, w^{-4}, \dots@@), so fixed-series solvers miss the odd triple-pole (@@p=3@@) elliptic branch. Pairing @@(R')^2 = 4R^3 - g_2 R - g_3@@ with @@y = A_0 + A_1 R + L R'@@ yields an exact family with <strong>@@a, C_0, g_3 \in \mathbb{C}@@ free</strong> (@@\sigma = \pm 4@@):</p>
+    !!u(x,t) = \frac{4C_0 - \sigma}{4a} - \frac{15\sigma}{a}\,\wp\!\left(w;\,\frac{1}{12},\,g_3\right) - \frac{60}{a}\,\wp'\!\left(w;\,\frac{1}{12},\,g_3\right).!!
+  </article>
+</section>
+
 <section id="how-it-works">
   <div class="section-head">
-    <div class="section-kicker">Algorithm Architecture</div>
-    <h2>How SEM Solver Turns Nonlinear PDEs into Verified Algebra</h2>
-    <p class="section-lead">Where a numerical run approximates one wave for one parameter tuple, SEM Solver executes five auditable symbolic stages to derive closed-form families together with the exact parameter conditions under which they hold.</p>
+    <div class="section-kicker">Algorithm</div>
+    <h2>How SEM Solver Works in 5 Symbolic Stages</h2>
+    <p class="section-lead">Every run exposes its intermediate algebraic steps, turning a differential equation into a finite coefficient system without hiding assumptions or dropping parameter cases.</p>
   </div>
 
   <div class="pipeline">
@@ -59,54 +175,50 @@
       <div class="stage-num">2</div>
       <h4>Pole Balance</h4>
       <code>PoleBalance</code>
-      <p>Matches leading nonlinear and dispersive powers @@y\sim a_0 w^{-p}@@ to find pole order @@p@@ and Fuchs indices.</p>
+      <p>Balances leading nonlinear and dispersive terms @@y\sim a_0 w^{-p}@@ to get pole order @@p@@ and Fuchs indices.</p>
     </div>
     <div class="stage">
       <div class="stage-num">3</div>
       <h4>Flow Elimination</h4>
       <code>CompileProblem</code>
-      <p>Replaces derivatives of @@q(z)@@ along @@q'=P(q)@@ or @@(q')^2=P(q)@@, yielding a polynomial identity in @@(q,q')@@.</p>
+      <p>Replaces derivatives of @@q(z)@@ using @@q'=P(q)@@ or @@(q')^2=P(q)@@, giving an identity in @@(q,q')@@.</p>
     </div>
     <div class="stage">
       <div class="stage-num">4</div>
       <h4>Safe Projection</h4>
       <code>IdentityConditions</code>
-      <p>Branches cleanly on symbolic pivot zeros with <code>Reduce</code> over @@\mathbb{C}@@ instead of dividing by parameters.</p>
+      <p>Branches on symbolic pivot zeros with <code>Reduce</code> over @@\mathbb{C}@@ instead of dividing by parameters.</p>
     </div>
     <div class="stage">
       <div class="stage-num">5</div>
       <h4>Reconstruction</h4>
       <code>SolveProblem</code>
-      <p>Integrates generic and degenerate strata and verifies zero residual by fresh differentiation.</p>
+      <p>Integrates generic and boundary strata and verifies zero residual by fresh differentiation.</p>
     </div>
-  </div>
-
-  <div class="prose">
-    <p>In Kudryashov’s method, an auxiliary function @@q(z)@@ satisfies a simpler differential equation with known closed-form solutions. Because total differentiation acts algebraically along the auxiliary vector field—for instance @@\mathcal{D}=(p_0-q^2)\,\partial_q@@ on the Riccati flow @@q'=p_0-q^2@@—substituting an ansatz @@y=\Phi(z,q,q')@@ converts a nonlinear differential equation into a finite polynomial system. Crucially, the dominant pole order @@p@@ of the reduced ODE dictates how the ansatz must match the poles of the chosen simplest equation:</p>
   </div>
 
   <div class="table-wrap prose">
     <table>
       <thead>
         <tr>
-          <th>Dominant pole order of @@y(z)@@</th>
-          <th>Riccati @@q'=p_0-q^2@@ or Quartic @@(q')^2=q^4+\dots@@<br><small>(auxiliary function @@q@@ has simple poles @@w^{-1}@@)</small></th>
-          <th>Weierstrass Cubic @@(q')^2=4q^3-g_2 q-g_3@@<br><small>(@@q=\wp@@ has double poles @@w^{-2}@@; @@q'=\wp'@@ has triple poles @@w^{-3}@@)</small></th>
+          <th>Pole order of @@y(z)@@</th>
+          <th>Riccati @@q'=p_0-q^2@@ or Quartic @@(q')^2=q^4+\dots@@</th>
+          <th>Weierstrass Cubic @@(q')^2=4q^3-g_2 q-g_3@@</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Order @@p = 1@@</strong></td>
+          <td><strong>@@p = 1@@</strong></td>
           <td>@@y = A_0 + A_1 q@@</td>
           <td>@@y = A_0 + L\,\dfrac{q'}{q}@@</td>
         </tr>
         <tr>
-          <td><strong>Order @@p = 2@@</strong></td>
+          <td><strong>@@p = 2@@</strong></td>
           <td>@@y = A_0 + A_1 q + A_2 q^2@@</td>
           <td>@@y = A_0 + A_1 q@@</td>
         </tr>
         <tr>
-          <td><strong>Order @@p = 3@@</strong></td>
+          <td><strong>@@p = 3@@</strong></td>
           <td>@@y = A_0 + A_1 q + A_2 q^2 + A_3 q^3@@</td>
           <td>@@y = A_0 + A_1 q + L\,q'@@</td>
         </tr>
@@ -115,264 +227,11 @@
   </div>
 </section>
 
-<section id="beyond-templates">
-  <div class="section-head">
-    <div class="section-kicker">Comparative Showcase</div>
-    <h2>Exact Solutions Standard Symbolic Packages Miss</h2>
-    <p class="section-lead">Built-in travelling-wave routines (such as fixed-basis <code>tanh</code> / <code>WeierstrassP</code> / <code>JacobiSN</code> templates in CAS packages and automated <code>F</code>-expansion tools) couple one polynomial series to one auxiliary table and divide by intermediate pivots. Below are three concrete PDEs where SEM Solver recovers verified solution families that standard solvers miss entirely.</p>
-  </div>
-
-  <!-- Featured Case 1: Dispersive Kuramoto-Sivashinsky -->
-  <article class="case-card featured">
-    <div class="case-header">
-      <h3>1. Dispersive Kuramoto–Sivashinsky PDE · Odd-Pole Elliptic Waves <span class="nowrap">(@@p = 3@@)</span></h3>
-      <span class="case-badge">Derivative-Coupled Elliptic Family</span>
-    </div>
-    $$u_t + a\,u\,u_x + u_{xx} + \sigma\,u_{xxx} + u_{xxxx} = 0 \quad (a \ne 0) \qquad \Longrightarrow \qquad y'''' + \sigma\,y''' + y'' + (a\,y - C_0)\,y' = 0.$$
-    <p>Balancing @@y'''' \sim w^{-(p+4)}@@ against @@a\,y\,y' \sim w^{-(2p+1)}@@ forces an <strong>odd triple pole @@p = 3@@</strong>. On the Riccati flow @@q' = p_0 - q^2@@, cubic truncation @@A_0 + A_1 q + A_2 q^2 + A_3 q^3@@ yields five isolated oscillatory-shock pairs @@(\sigma, p_0)@@. What about doubly periodic elliptic waves?</p>
-
-    <div class="vs-grid">
-      <div class="vs-box vs-other">
-        <div class="vs-title">Fixed-Series Solvers (Maple TWSolutions · GiNaCDE)</div>
-        <p><span class="badge-no">0 elliptic solutions</span> for @@a \ne 0@@ in both <code>WeierstrassP</code> and <code>JacobiSN</code> / <code>F_expansion</code> modes.</p>
-        <p>Because @@\wp(w;g_2,g_3) \sim w^{-2}@@ has a double pole, any pure power series @@\sum A_k \wp^k@@ generates only <em>even</em> pole orders (@@0, 2, 4, \dots@@) and can never balance a third-order singularity.</p>
-      </div>
-      <div class="vs-box vs-sem">
-        <div class="vs-title">SEM Solver (Decoupled Cubic + Derivative Ansatz)</div>
-        <p><span class="badge-yes">Continuous 1-parameter elliptic family</span> via @@(R')^2 = 4R^3 - g_2 R - g_3@@ paired with @@y = A_0 + A_1 R + L\,R'@@.</p>
-        <p>The derivative term @@R' = \wp' \sim -2w^{-3}@@ supplies the odd triple pole, locking @@\sigma = \pm 4@@ and @@g_2 = \tfrac{1}{12}@@ while leaving <strong>@@g_3 \in \mathbb{C}@@ completely free</strong>:</p>
-      </div>
-    </div>
-
-    !!u(x,t) = \frac{4C_0 - \sigma}{4a} - \frac{15\sigma}{a}\,\wp\!\left(w;\,\frac{1}{12},\,g_3\right) - \frac{60}{a}\,\wp'\!\left(w;\,\frac{1}{12},\,g_3\right), \qquad \sigma = \pm 4,\quad g_3 \in \mathbb{C}.!!
-
-    <div class="witness-bar">
-      <strong>Instant mental &amp; CAS witness check:</strong> Set @@a=1,\; \sigma=4,\; C_0=1,\; g_3=1@@. The formula simplifies to <span class="nowrap">@@y(z) = -60\,\wp(z;\tfrac{1}{12},1) - 60\,\wp'(z;\tfrac{1}{12},1)@@.</span> Near @@z=0@@, @@-60\wp' \sim +120z^{-3}@@ gives @@y'''' \sim +43200z^{-7}@@ and @@y\,y' \sim (120z^{-3})(-360z^{-4}) = -43200z^{-7}@@—cancelling identically, with full ODE residual equal to <code>0</code>.
-    </div>
-  </article>
-
-  <!-- Case 2: Modified KdV Skewed Quartic -->
-  <article class="case-card">
-    <div class="case-header">
-      <h3>2. Modified KdV Equation · Full 2D Parameter Plane vs 1D Slice (@@C_1 \ne 0@@)</h3>
-      <span class="case-badge">Non-Even Quartic Reconstruction</span>
-    </div>
-    $$u_t + u^2 u_x + u_{xxx} = 0 \qquad \Longrightarrow \qquad y'' + \frac{y^3}{3} - C_0\,y + C_1 = 0.$$
-    <p>Integrating the PDE once introduces the integration constant @@C_1@@, which produces an <strong>odd linear term @@p_1 \ne 0@@</strong> in the first-integral auxiliary quartic @@(R')^2 = R^4 + p_2 R^2 + p_1 R + p_0@@.</p>
-
-    <div class="vs-grid">
-      <div class="vs-box vs-other">
-        <div class="vs-title">Biquadratic Elliptic Tables (JacobiSN · jacobiElip024)</div>
-        <p><span class="badge-part">Restricted to 1D line @@C_1 = 0@@</span></p>
-        <p>Standard Jacobi elliptic tables integrate @@(R')^2 = R^4 + p_2 R^2 + p_0@@ only when @@p_1 = 0@@, forcing @@C_1 = 0@@ and discarding an entire complex dimension of admissible wave profiles.</p>
-      </div>
-      <div class="vs-box vs-sem">
-        <div class="vs-title">SEM Solver (Fractional Weierstrass Map)</div>
-        <p><span class="badge-yes">Covers full 2D plane @@(C_0, C_1) \in \mathbb{C}^2@@</span></p>
-        <p>Reconstructs the general skewed quartic (@@p_1 \ne 0@@) analytically for arbitrary @@C_0, C_1@@ and free constant @@C_2@@, with invariants @@g_2 = \tfrac{C_0^2}{12} - \tfrac{C_2}{6}@@ and @@g_3 = \tfrac{C_1^2}{24} - \tfrac{C_0 C_2}{36} - \tfrac{C_0^3}{216}@@:</p>
-      </div>
-    </div>
-
-    !!y(z) = i\sqrt{6}\,\frac{2\left(\wp(w;g_2,g_3) - \frac{C_0}{12}\right)^2 + \frac{C_2}{12}}{\pm\wp'(w;g_2,g_3) + \frac{i\,C_1}{2\sqrt{6}}}.!!
-  </article>
-
-  <!-- Case 3: Boundary Stratum p0 = 0 & Multi-parameter speed -->
-  <article class="case-card">
-    <div class="case-header">
-      <h3>3. Reaction–Convection–Dispersion PDEs · Boundary Strata (@@p_0 = 0@@) &amp; 6-Parameter Speed</h3>
-      <span class="case-badge">Pivot-Safe Algebraic Projection</span>
-    </div>
-    $$u_t + u\,u_x - \mu\,u_{xx} + u_{xxx} - \alpha\,u - \beta\,u^2 = 0.$$
-    <p>Across 5-to-7-parameter generalizations (adding @@\nu u^2 u_x - \delta u^3@@), symbolic division by intermediate pivots artificially punctures valid parameter hypersurfaces or stalls in differential-algebraic triangulation.</p>
-
-    <div class="vs-grid">
-      <div class="vs-box vs-other">
-        <div class="vs-title">Pivot Division &amp; Fixed tanh(kw) Templates</div>
-        <p><span class="badge-no">Collapses to constant at @@p_0 = 0@@</span> · <span class="badge-no">&gt;30 s timeout on 6–7 parameters</span></p>
-        <p>In @@A_0 + A_1\operatorname{tanh}(kw) + A_2\operatorname{tanh}^2(kw)@@, taking @@k = \sqrt{p_0} \to 0@@ collapses the wave to @@y \equiv A_0@@, returning zero non-constant solutions along the boundary parabola @@\alpha=0,\; \beta=\mu/12,\; C_0=-\mu^2/6@@.</p>
-      </div>
-      <div class="vs-box vs-sem">
-        <div class="vs-title">SEM Solver (Explicit @@p_0 = 0@@ Chart &amp; ODEProjection)</div>
-        <p><span class="badge-yes">Mixed-pole rational wave retained</span> · <span class="badge-yes">6–7 parameters solved in &lt; 0.5 s</span></p>
-        <p>Solving @@q' = -q^2@@ directly on the @@p_0 = 0@@ stratum preserves non-trivial mixed-pole rational travelling waves while classifying all seven parameter branches:</p>
-      </div>
-    </div>
-
-    !!y(z) = -\frac{12}{w^2} - \frac{2\mu}{w} \qquad \left(\alpha = 0,\quad \beta = \frac{\mu}{12},\quad C_0 = -\frac{\mu^2}{6},\quad \mu \ne 0\right).!!
-  </article>
-
-  <!-- 3-Panel Visual Summary of the 3 Mechanisms -->
-  <div class="figure-grid" aria-label="Visual summary of expanded wave families and parameter domains">
-    <figure class="fig-card">
-      <div class="fig-title">A · Odd-Pole Shock <span class="nowrap">(@@p=3@@)</span></div>
-      <svg viewBox="0 0 276 176" role="img" aria-label="Non-monotone Kuramoto-Sivashinsky oscillatory shock wave">
-        <line x1="38" y1="90" x2="252" y2="90" stroke="#cbd5e1" stroke-dasharray="3,3"/>
-        <line x1="145" y1="24" x2="145" y2="154" stroke="#e2e8f0"/>
-        <rect x="38" y="24" width="214" height="130" fill="none" stroke="#cbd5e1"/>
-        <polyline fill="none" stroke="#1d4ed8" stroke-width="2.4" stroke-linejoin="round" points="38.0,117.6 42.0,117.3 46.1,116.9 50.1,116.5 54.2,115.9 58.2,115.1 62.2,114.1 66.3,112.9 70.3,111.4 74.3,109.5 78.4,107.2 82.4,104.3 86.5,100.7 90.5,96.4 94.5,91.3 98.6,85.4 102.6,78.7 106.6,71.3 110.7,63.7 114.7,56.4 118.8,50.2 122.8,46.2 125.5,45.1 128.2,45.8 132.2,50.4 136.3,59.4 140.3,72.2 144.3,87.4 148.4,102.9 152.4,116.7 156.4,127.1 160.5,133.2 164.5,134.9 168.6,132.8 172.6,127.9 176.6,121.2 180.7,113.8 184.7,106.2 188.7,99.0 192.8,92.5 196.8,86.9 200.9,82.1 206.2,76.8 211.6,72.8 218.4,69.2 226.4,66.2 235.8,64.1 245.3,62.9 252.0,62.4"/>
-        <text x="145" y="169" font-size="10.5" fill="#475569" text-anchor="middle">wave coordinate w = z − z₀</text>
-        <text x="15" y="90" font-size="10.5" fill="#475569" text-anchor="middle" transform="rotate(-90 15 90)">u(w)</text>
-      </svg>
-      <figcaption class="fig-caption">Kuramoto–Sivashinsky @@p=3@@ balance: non-monotone shock overshoot (Riccati) &amp; @@\wp'@@ elliptic family.</figcaption>
-    </figure>
-
-    <figure class="fig-card">
-      <div class="fig-title">B · mKdV Plane <span class="nowrap">@@(C_0, C_1)@@</span></div>
-      <svg viewBox="0 0 276 176" role="img" aria-label="2D parameter plane covered by SEM Solver versus 1D line C1=0 in biquadratic solvers">
-        <rect x="38" y="24" width="214" height="130" fill="#dbeafe" stroke="#93c5fd"/>
-        <line x1="145" y1="24" x2="145" y2="154" stroke="#93c5fd" stroke-dasharray="3,3"/>
-        <line x1="38" y1="89" x2="252" y2="89" stroke="#d97706" stroke-width="2.8" stroke-dasharray="6,4"/>
-        <circle cx="145" cy="89" r="4.5" fill="#fff" stroke="#0f766e" stroke-width="2.2"/>
-        <text x="145" y="52" font-size="11" font-weight="600" fill="#1e40af" text-anchor="middle">SEM Solver: full 2D plane (C₁ ≠ 0)</text>
-        <text x="145" y="106" font-size="10.2" font-weight="600" fill="#9a3412" text-anchor="middle">Standard JacobiSN: C₁ = 0 only</text>
-        <text x="164" y="83" font-size="9.8" fill="#0f766e">±i√6 / w</text>
-        <text x="145" y="169" font-size="10.5" fill="#475569" text-anchor="middle">wave speed C₀</text>
-        <text x="15" y="90" font-size="10.5" fill="#475569" text-anchor="middle" transform="rotate(-90 15 90)">constant C₁</text>
-      </svg>
-      <figcaption class="fig-caption">Skewed-quartic reconstruction lifts elliptic coverage from the 1D line @@C_1=0@@ to all @@(C_0,C_1)\in\mathbb{C}^2@@.</figcaption>
-    </figure>
-
-    <figure class="fig-card">
-      <div class="fig-title">C · Stratum @@p_0 = 0@@ in <span class="nowrap">@@(\mu, C_0)@@</span></div>
-      <svg viewBox="0 0 276 176" role="img" aria-label="Parabola C0 = -mu^2/6 where p0 = 0 yields rational waves">
-        <rect x="38" y="24" width="214" height="130" fill="none" stroke="#cbd5e1"/>
-        <line x1="38" y1="50.8" x2="252" y2="50.8" stroke="#e2e8f0"/>
-        <line x1="145" y1="24" x2="145" y2="154" stroke="#e2e8f0"/>
-        <polyline fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round" points="47.2,137.2 54.4,124.9 61.5,113.7 68.7,103.3 75.9,93.9 83.1,85.4 90.3,77.8 97.4,71.2 104.6,65.5 111.8,60.7 119.0,56.9 126.2,54.0 133.3,52.0 140.5,51.0 145.9,50.8 151.3,51.1 158.5,52.4 165.6,54.6 172.8,57.8 180.0,60.7 187.2,66.8 194.4,72.8 201.5,79.6 208.7,85.4 215.9,96.1 223.1,105.8 230.3,116.4 237.4,127.9 242.8,137.2"/>
-        <circle cx="145.9" cy="50.8" r="4" fill="#fff" stroke="#94a3b8" stroke-width="1.8"/>
-        <text x="145" y="126" font-size="10.3" font-weight="600" fill="#0f766e" text-anchor="middle">C₀ = −μ²/6  (p₀ = 0)</text>
-        <text x="145" y="141" font-size="10" fill="#475569" text-anchor="middle">y = −12/w² − 2μ/w</text>
-        <text x="145" y="169" font-size="10.5" fill="#475569" text-anchor="middle">dissipation μ</text>
-        <text x="15" y="90" font-size="10.5" fill="#475569" text-anchor="middle" transform="rotate(-90 15 90)">speed C₀</text>
-      </svg>
-      <figcaption class="fig-caption">Where <code>tanh(kw)</code> collapses to a constant as @@p_0\to 0@@, SEM Solver retains the mixed-pole rational wave.</figcaption>
-    </figure>
-  </div>
-
-  <!-- Compact Capability Matrix -->
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Symbolic Capability</th>
-          <th>Maple <code>TWSolutions</code></th>
-          <th>GiNaCDE (<code>F_expansion</code>)</th>
-          <th>SEM Solver</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Derivative &amp; logarithmic ansatzes</strong> <span class="nowrap">(@@A_0+A_1 R+L R'@@,</span> <span class="nowrap">@@R'/R@@)</span></td>
-          <td><span class="badge-no">Fixed series</span></td>
-          <td><span class="badge-no">Fixed Laurent series</span></td>
-          <td><span class="badge-yes">Decoupled &amp; arbitrary</span></td>
-        </tr>
-        <tr>
-          <td><strong>General skewed quartics</strong> @@(R')^2=R^4+p_2 R^2+p_1 R+p_0@@ (@@p_1\ne 0@@)</td>
-          <td><span class="badge-part">Even @@p_1=0@@ only</span></td>
-          <td><span class="badge-part">Even @@p_1=0@@ only</span></td>
-          <td><span class="badge-yes">Closed-form for all @@p_1\in\mathbb{C}@@</span></td>
-        </tr>
-        <tr>
-          <td><strong>Singular Riccati boundary stratum</strong> (@@p_0=0@@ mixed-pole rational waves)</td>
-          <td><span class="badge-no">Collapses to constant</span></td>
-          <td><span class="badge-no">Returns constant</span></td>
-          <td><span class="badge-yes">Explicit rational chart</span></td>
-        </tr>
-        <tr>
-          <td><strong>6–7 parameter polynomial PDEs</strong> (pivot-safe elimination)</td>
-          <td><span class="badge-no"><code>Rif</code> timeout (&gt;30 s)</span></td>
-          <td><span class="badge-part">Divides by symbolic pivots</span></td>
-          <td><span class="badge-yes">Full branch tree (&lt; 0.5 s)</span></td>
-        </tr>
-        <tr>
-          <td><strong>Fresh residual verification, LaTeX export &amp; AI-agent MCP server</strong></td>
-          <td><span class="badge-no">Manual</span></td>
-          <td><span class="badge-no">C++ / text output</span></td>
-          <td><span class="badge-yes">Built-in across all 5 interfaces</span></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section id="kdv-burgers">
-  <div class="section-head">
-    <div class="section-kicker">Physical Scaling &amp; Overlapping Constructions</div>
-    <h2>One PDE, Three Simplest Equations: KdV–Burgers</h2>
-    <p class="section-lead">What happens to a shock front when dissipation @@\mu@@ doubles? Because SEM Solver returns symbolic formulas across the parameter space, scaling laws and limiting transitions can be read off directly without re-running numerical simulations.</p>
-  </div>
-
-  <div class="prose">
-    $$u_t + u\,u_x - \mu\,u_{xx} + u_{xxx} = 0 \qquad \Longrightarrow \qquad y'' - \mu\,y' + \frac{y^2}{2} - C_0\,y + C_1 = 0 \quad (w = x - C_0 t - z_0).$$
-  </div>
-
-  <div class="figure-grid" aria-label="Exact KdV-Burgers profiles from Riccati, Quartic, and Cubic auxiliary equations">
-    <figure class="fig-card">
-      <div class="fig-title">Riccati · Travelling Shock Front</div>
-      <svg viewBox="0 0 276 172" role="img" aria-label="KdV-Burgers shock front for mu=1 and mu=2 showing 4x jump">
-        <rect x="34" y="26" width="212" height="122" fill="none" stroke="#cbd5e1"/>
-        <line x1="34" y1="87" x2="246" y2="87" stroke="#e2e8f0"/>
-        <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,3" points="34.0,74.3 58.4,74.4 76.7,74.5 92.0,75.0 104.2,75.6 114.8,76.5 124.0,77.7 133.1,79.2 142.3,81.1 151.4,83.3 160.6,85.6 169.7,88.0 178.9,90.1 189.6,92.4 201.8,94.5 217.0,96.4 235.3,97.8 246.0,98.4"/>
-        <polyline fill="none" stroke="#1d4ed8" stroke-width="2.4" points="34.0,36.1 88.9,36.2 101.1,36.5 110.3,37.5 117.9,39.5 124.0,42.5 130.1,47.7 136.2,55.4 142.3,65.6 148.4,77.6 154.5,90.0 160.6,101.6 166.7,111.4 172.8,119.1 180.4,126.0 189.6,131.2 201.8,134.9 220.1,137.0 246.0,137.8"/>
-        <text x="158" y="48" font-size="10" font-weight="600" fill="#1d4ed8">2μ (4× jump)</text>
-        <text x="52" y="69" font-size="9.8" fill="#64748b">μ (1×)</text>
-        <text x="140" y="164" font-size="10.2" fill="#475569" text-anchor="middle">w = z − z₀</text>
-      </svg>
-      <figcaption class="fig-caption">Doubling @@\mu@@ halves the transition width and quadruples the jump @@12\mu^2/25@@.</figcaption>
-    </figure>
-
-    <figure class="fig-card">
-      <div class="fig-title">Quartic · Solitary Pulse (@@\mu = 0@@)</div>
-      <svg viewBox="0 0 276 172" role="img" aria-label="KdV solitary sech^2 pulse">
-        <rect x="34" y="26" width="212" height="122" fill="none" stroke="#cbd5e1"/>
-        <line x1="34" y1="140" x2="246" y2="140" stroke="#e2e8f0"/>
-        <polyline fill="none" stroke="#0f766e" stroke-width="2.4" points="34.0,139.8 55.4,138.6 70.6,135.9 81.3,131.8 90.4,125.3 98.1,116.8 105.7,104.5 113.3,88.0 120.9,68.5 128.6,49.8 134.7,39.6 139.2,36.6 140.8,36.6 145.3,39.6 151.4,49.8 159.1,68.5 166.7,88.0 174.3,104.5 181.9,116.8 189.6,125.3 198.7,131.8 209.4,135.9 224.6,138.6 246.0,139.8"/>
-        <text x="192" y="52" font-size="10" font-weight="600" fill="#0f766e">+12k² peak</text>
-        <text x="140" y="164" font-size="10.2" fill="#475569" text-anchor="middle">w = z − z₀</text>
-      </svg>
-      <figcaption class="fig-caption">Degenerate quartic factorization recovers the localized @@12k^2\operatorname{sech}^2(kw)@@ soliton.</figcaption>
-    </figure>
-
-    <figure class="fig-card">
-      <div class="fig-title">Cubic · Elliptic &amp; Rational Waves</div>
-      <svg viewBox="0 0 276 172" role="img" aria-label="Periodic elliptic cnoidal wave train">
-        <rect x="34" y="26" width="212" height="122" fill="none" stroke="#cbd5e1"/>
-        <line x1="34" y1="134.5" x2="246" y2="134.5" stroke="#e2e8f0"/>
-        <polyline fill="none" stroke="#6d28d9" stroke-width="2.2" points="34.0,123.8 41.1,133.3 45.8,134.4 51.8,130.7 57.7,119.4 63.6,96.8 69.5,64.6 74.3,44.5 76.6,41.5 79.0,44.5 83.7,64.6 89.7,96.8 95.6,119.4 101.5,130.7 107.4,134.4 113.4,132.5 119.3,123.8 125.2,104.9 131.1,74.5 135.9,50.3 139.4,41.7 140.6,41.7 144.1,50.3 148.9,74.5 154.8,104.9 160.7,123.8 166.6,132.5 172.6,134.4 178.5,130.7 184.4,119.4 190.3,96.8 196.3,64.6 201.0,44.5 203.4,41.5 205.7,44.5 210.5,64.6 216.4,96.8 222.3,119.4 228.2,130.7 234.2,134.4 240.1,132.5 246.0,123.8"/>
-        <text x="140" y="164" font-size="10.2" fill="#475569" text-anchor="middle">w = z − z₀</text>
-      </svg>
-      <figcaption class="fig-caption">Weierstrass family @@C_0 - 12\,\wp(w;g_2,g_3)@@, degenerating to @@C_0 - 12/w^2@@ at @@g_2=g_3=0@@.</figcaption>
-    </figure>
-  </div>
-
-  <div class="regime-list prose">
-    <div class="regime">
-      <h3>Riccati equation · Travelling shock front</h3>
-      <p>With @@q' = p - q^2@@ and @@y = a_0 + a_1 q + a_2 q^2@@, coefficient matching yields @@p = \mu^2/100@@ for @@\mu \ne 0@@ and requires @@625C_0^2 = 1250C_1 + 36\mu^4@@:</p>
-      !!y(z) = C_0 + \frac{3\mu^2}{25}\left[2 - \left(1 + \operatorname{tanh}\frac{\mu w}{10}\right)^2\right].!!
-      <p>Between @@w \to -\infty@@ and @@w \to +\infty@@, the level jump equals <strong>@@12\mu^2/25@@</strong>: doubling dissipation @@\mu@@ halves the front thickness and multiplies its height by four.</p>
-    </div>
-
-    <div class="regime">
-      <h3>Quartic equation · Solitary pulse</h3>
-      <p>Keeping the quadratic ansatz while switching to @@(q')^2 = q^4 + p_2 q^2 + p_1 q + p_0@@ shows how auxiliary families overlap: when @@p_1 = 0@@ and @@p_0 = p_2^2/4@@, the quartic factors into @@(q^2 + p_2/2)^2@@. At @@\mu = 0@@ with @@k = \sqrt{-p_2/2} &gt; 0@@ and @@C_0^2 - 2C_1 = 16k^4@@, it yields the solitary pulse rising @@12k^2@@ above the background:</p>
-      !!y(z) = C_0 - 4k^2 + 12k^2\operatorname{sech}^2(kw).!!
-    </div>
-
-    <div class="regime">
-      <h3>Cubic equation · Elliptic and rational waves</h3>
-      <p>For @@\mu = 0@@, choosing @@(q')^2 = 4q^3 - g_2 q - g_3@@ gives @@q@@ double poles, so an affine ansatz @@y = A_0 + A_1 q@@ suffices. Coefficient matching fixes @@g_2 = (C_0^2 - 2C_1)/12@@ with @@g_3 \in \mathbb{C}@@ free, producing both the periodic elliptic family and—at @@g_2 = g_3 = 0@@—its algebraic rational limit @@y = C_0 - 12/w^2@@:</p>
-      !!y(z) = C_0 - 12\,\wp(w;\,g_2,g_3).!!
-    </div>
-  </div>
-</section>
-
 <section id="workflow">
   <div class="section-head">
-    <div class="section-kicker">Ergonomics &amp; Integration</div>
-    <h2>Five Ways to Use SEM Solver—From LaTeX Browser UI to AI Agents</h2>
-    <p class="section-lead">All interfaces drive the same symbolic Wolfram Language paclet (<code>SimplestEquation</code>), accept standard LaTeX equation input, and return verified formulas alongside ready-to-compile LaTeX derivations.</p>
+    <div class="section-kicker">Usage &amp; Convenience</div>
+    <h2>One Symbolic Core, Five Ways to Work</h2>
+    <p class="section-lead">All interfaces call the same Wolfram Language paclet (<code>SimplestEquation</code>), accept standard LaTeX equations, and export ready-to-compile LaTeX output.</p>
   </div>
 
   <div class="tabs-shell">
@@ -385,17 +244,17 @@
     </div>
 
     <div class="tab-panel" id="panel-python" role="tabpanel" aria-labelledby="tab-python">
-      <p class="tab-desc">Zero external Python dependencies. Pass equations in LaTeX or Wolfram notation; in Jupyter notebooks, <code>result</code> renders formatted LaTeX formulas and parameter conditions automatically.</p>
+      <p class="tab-desc">Zero external Python dependencies. Pass equations in LaTeX or Wolfram notation; in Jupyter, <code>res</code> renders formatted LaTeX formulas automatically.</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="py-code">Copy</button>
         <pre id="py-code">from simplest_equation import Solver
 
 solver = Solver()
 
-# 1. Diagnose dominant pole order and suggested ansatzes from raw LaTeX
+# 1. Inspect pole balance and suggested ansatzes from LaTeX
 pb = solver.pole_balance(r"u_t + u u_x - \mu u_{xx} + u_{xxx} = 0", target="u[x, t]", is_pde=True)
 
-# 2. Solve and verify every branch by fresh symbolic substitution
+# 2. Solve and verify every branch by direct symbolic substitution
 res = solver.solve(
     r"u_t + u u_x - \mu u_{xx} + u_{xxx} = 0",
     target="u[x, t]",
@@ -405,51 +264,50 @@ res = solver.solve(
 )
 print(res.to_markdown())
 
-# 3. Export an embeddable \input{...} LaTeX report for a paper
+# 3. Export an embeddable \input{...} LaTeX report
 tex = solver.export_latex(r"u'' - 2 u^3 + 2 u = 0", auxiliary_equation="riccati")</pre>
       </div>
     </div>
 
     <div class="tab-panel" id="panel-web" role="tabpanel" aria-labelledby="tab-web" hidden>
-      <p class="tab-desc">Run <code>sem web</code> to open a local workspace at <code>http://127.0.0.1:8765/</code>—ideal for interactive exploration and manuscript preparation without writing code.</p>
+      <p class="tab-desc">Launch a local browser workspace at <code>http://127.0.0.1:8765/</code> to enter equations in LaTeX, inspect derivation logs, and export `.tex` fragments.</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="web-code">Copy</button>
         <pre id="web-code">sem web</pre>
       </div>
       <div class="webui-steps">
-        <div class="webui-step"><strong>1. Live LaTeX Equation Input</strong>Type any ODE or PDE in LaTeX (<code>u_t + a u u_x + u_{xxxx} = 0</code>) with instant rendered preview.</div>
-        <div class="webui-step"><strong>2. One-Click Pole Balance</strong>Press <em>Which ansatz?</em> to inspect dominant poles and Fuchs indices, then click <em>Use &amp; Solve</em>.</div>
-        <div class="webui-step"><strong>3. Auditable Symbolic Steps</strong>Expand all 5 derivation stages: substituted ansatz, residual, polynomial system, and <code>Reduce</code> branches.</div>
-        <div class="webui-step"><strong>4. Overleaf &amp; Paper Export</strong>Copy individual LaTeX formulas, copy an embeddable <code>\input</code> fragment, or download a standalone <code>.tex</code> file.</div>
+        <div class="webui-step"><strong>1. Live LaTeX Input</strong>Enter any ODE or PDE in LaTeX with instant rendered preview.</div>
+        <div class="webui-step"><strong>2. Pole Balance</strong>Click <em>Which ansatz?</em>, then launch a suggested preset via <em>Use &amp; Solve</em>.</div>
+        <div class="webui-step"><strong>3. Derivation Logs</strong>Expand all 5 stages: substitution, residual, coefficient system, and <code>Reduce</code> branches.</div>
+        <div class="webui-step"><strong>4. LaTeX Export</strong>Copy formulas, copy an Overleaf <code>\input</code> body, or download <code>.tex</code>.</div>
       </div>
     </div>
 
     <div class="tab-panel" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" hidden>
-      <p class="tab-desc">Run pole balance, multi-preset scans, fresh formula verification, and LaTeX export directly from your terminal.</p>
+      <p class="tab-desc">Run pole balance, multi-preset scans, formula checks, and LaTeX export from the terminal.</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="cli-code">Copy</button>
-        <pre id="cli-code"># Compute dominant pole orders and Fuchs indices on a PDE
+        <pre id="cli-code"># Pole balance on a parametric PDE
 sem pole-balance "u_t + a u u_x + c u_{xxx} = 0" --pde --assume "a != 0 && c != 0"
 
-# Solve with Riccati and output modular LaTeX
+# Solve with Riccati and emit LaTeX
 sem solve "u_t + a u u_x + c u_{xxx} = 0" --pde --aux riccati --degree 2 --format latex
 
-# Scan Riccati, Bernoulli, Weierstrass cubic, and quartic presets automatically
+# Scan Riccati, Bernoulli, cubic, and quartic presets
 sem scan "u'' - 2 u^3 + 2 u = 0"
 
-# Verify any closed-form candidate by direct symbolic differentiation
+# Verify a candidate formula by fresh substitution
 sem verify "u''[z] - 2 u[z]^3 + 2 u[z] == 0" --formula "Tanh[z]"</pre>
       </div>
     </div>
 
     <div class="tab-panel" id="panel-wolfram" role="tabpanel" aria-labelledby="tab-wolfram" hidden>
-      <p class="tab-desc">Load the <code>SimplestEquation</code> paclet directly in Mathematica or <code>wolframscript</code> (no Python required) for full symbolic control over custom auxiliary flows and derivative ansatzes.</p>
+      <p class="tab-desc">Use the <code>SimplestEquation</code> paclet directly in Mathematica or <code>wolframscript</code> (no Python needed).</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="wl-code">Copy</button>
         <pre id="wl-code">PacletDirectoryLoad["/path/to/sem-solver/SimplestEquation"];
 Needs["SimplestEquation`"];
 
-(* Dispersive Kuramoto-Sivashinsky (p = 3) with Weierstrass cubic + derivative ansatz *)
 Clear[y, R, z, A0, A1, L, g2, g3];
 problem = CreateProblem[
   &lt;|"Equation" -&gt; (y''''[z] + 4 y'''[z] + y''[z] + (y[z] - 1) y'[z] == 0),
@@ -460,30 +318,28 @@ problem = CreateProblem[
 ];
 
 result = SolveProblem[problem];
-PrintSemSteps[result];           (* inspect all 5 symbolic derivation stages *)
-ToLaTeXContent[problem, result]  (* export publication-ready LaTeX *)</pre>
+PrintSemSteps[result];
+ToLaTeXContent[problem, result]</pre>
       </div>
     </div>
 
     <div class="tab-panel" id="panel-mcp" role="tabpanel" aria-labelledby="tab-mcp" hidden>
-      <p class="tab-desc">Connect SEM Solver’s built-in stdio MCP server to Claude Desktop, Cursor, VS Code, or Antigravity so AI research assistants execute exact symbolic derivations and residual checks.</p>
+      <p class="tab-desc">Built-in stdio MCP server for Claude Desktop, Cursor, VS Code, and Antigravity.</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="mcp-code">Copy</button>
-        <pre id="mcp-code"># Print ready-to-paste MCP configuration for your AI client
-sem mcp-config --client claude        # also: cursor, vscode, antigravity
+        <pre id="mcp-code">sem mcp-config --client claude        # also: cursor, vscode, antigravity
 
-# Exposed symbolic MCP tools:
-#   sem_check_environment  · sem_pole_balance · sem_solve
-#   sem_verify_solution    · sem_export_latex</pre>
+# Tools exposed:
+#   sem_check_environment · sem_pole_balance · sem_solve
+#   sem_verify_solution   · sem_export_latex</pre>
       </div>
     </div>
   </div>
 
-  <!-- Quick Install Cards -->
   <div class="install-grid">
     <div class="install-card">
       <h3>Install Python Package &amp; CLI</h3>
-      <p>Requires Python 3.10+ and an activated free <a href="https://www.wolfram.com/engine/">Wolfram Engine</a> or Mathematica 14+.</p>
+      <p>Requires Python 3.10+ and an activated <a href="https://www.wolfram.com/engine/">Wolfram Engine</a> or Mathematica 14+.</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="inst-pip">Copy</button>
         <pre id="inst-pip">python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
@@ -493,8 +349,8 @@ sem web</pre>
     </div>
 
     <div class="install-card">
-      <h3>One-Prompt Setup with an AI Coding Agent</h3>
-      <p>Paste into Claude Code, Cursor, Codex, or Antigravity to install and wire MCP automatically:</p>
+      <h3>Install via AI Coding Agent</h3>
+      <p>Paste into Claude Code, Cursor, Codex, or Antigravity:</p>
       <div class="code-box">
         <button class="copy-btn" type="button" data-copy="inst-agent">Copy</button>
         <pre id="inst-agent">Install SEM Solver from https://github.com/TastyButSadly/sem-solver.git in a local folder, connect its MCP server using `sem mcp-config`, and run `sem doctor`.</pre>
@@ -504,7 +360,7 @@ sem web</pre>
 </section>
 
 <footer>
-  <div><strong>SEM Solver</strong> · Open-source under the <a href="https://github.com/TastyButSadly/sem-solver/blob/main/LICENSE">MIT License</a>. Method reference: N. A. Kudryashov, <i>Chaos, Solitons &amp; Fractals</i> 24 (2005), 1217–1231.</div>
+  <div><strong>SEM Solver</strong> · <a href="https://github.com/TastyButSadly/sem-solver/blob/main/LICENSE">MIT License</a> · Method: N. A. Kudryashov, <i>Chaos, Solitons &amp; Fractals</i> 24 (2005), 1217–1231.</div>
   <div><a href="https://github.com/TastyButSadly/sem-solver">GitHub</a> · <a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/user-guide.md">User Guide</a> · <a href="https://github.com/TastyButSadly/sem-solver/blob/main/docs/wolfram-guide.md">Wolfram Guide</a> · <a href="https://hub.docker.com/r/flash003/sem-solver">Docker Hub</a></div>
 </footer>
 </main>
