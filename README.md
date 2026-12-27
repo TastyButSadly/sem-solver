@@ -279,7 +279,7 @@ print(tex.latex_content)
 [Automatic and manual searches](docs/batch.md) explains how to select flows,
 supply custom relations, read joint conditions and inspect partial results.
 To restrict planning to one flow pass `auxiliaries=["riccati"]`. For exactly
-one attempt also specify an explicit relation. [Changes in 0.6.0](CHANGELOG.md).
+one attempt also specify an explicit relation. [Release notes](CHANGELOG.md).
 
 ### 6.4 Wolfram Language
 

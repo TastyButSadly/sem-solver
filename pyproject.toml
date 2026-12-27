@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "simplest-equation"
-version = "0.6.0"
+version = "0.6.1"
 description = "Exact solutions of nonlinear ODEs/PDEs by Kudryashov's simplest-equation method: Python library, CLI, MCP server for AI assistants and a local web page (Wolfram Engine backend)."
 readme = "PYPI.md"
 license = { text = "MIT" }

@@ -1,3 +1,13 @@
+# 0.6.1
+
+- Normalize rational and Weierstrass expressions before grouping solutions.
+  Preserve source restrictions and transport them through changes of
+  integration constants and free coefficients.
+- Use direct plus/minus notation with sign-specific restrictions in the
+  browser and LaTeX reports. Keep related sign choices synchronized.
+- Expose the normalized charts as `CompactUnion` in Wolfram Language and
+  through `Result.solution_groups` in Python.
+
 # 0.6.0
 
 - Python, CLI, web, MCP and LaTeX export use the same search strategy.
