@@ -120,3 +120,33 @@ def test_web_script(tmp_path):
         js = tmp_path / "web.js"
         js.write_text(re.findall("<script>(.*?)</script>", page, re.S)[-1], encoding="utf-8")
         subprocess.run(["node", "--check", str(js)], check=True)
+
+
+def test_worker_reads_response_after_transient_file_lock(tmp_path, monkeypatch):
+    from pathlib import Path
+    from unittest.mock import Mock
+
+    from simplest_equation.worker import SearchWorker
+
+    response = tmp_path / "1.out"
+    response.write_text('{"ok": true}', encoding="utf-8")
+    read_text = Path.read_text
+    attempts = 0
+
+    def temporarily_locked(path, *args, **kwargs):
+        nonlocal attempts
+        if path == response:
+            attempts += 1
+            if attempts == 1:
+                raise PermissionError("response file is still locked")
+        return read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", temporarily_locked)
+    worker = SearchWorker(Mock())
+    worker.process = Mock()
+    worker.process.poll.return_value = None
+    worker.root = tmp_path
+
+    assert worker.run("solve", {}, timeout=10) == {"ok": True}
+    assert attempts == 2
+    worker.process.kill.assert_not_called()

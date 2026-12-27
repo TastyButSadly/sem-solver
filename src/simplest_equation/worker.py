@@ -68,14 +68,21 @@ class SearchWorker:
         staging.replace(req)
         deadline = time.monotonic() + timeout
         try:
-            while not out.exists():
+            while True:
+                try:
+                    raw_response = out.read_text(encoding="utf-8-sig")
+                except (FileNotFoundError, PermissionError):
+                    # Windows can briefly lock a newly renamed response file.
+                    pass
+                else:
+                    break
                 if self.process.poll() is not None:
                     detail = (self.root / "engine.log").read_text(encoding="utf-8", errors="replace")[-600:]
                     raise BridgeError(f"Wolfram worker exited during {action}. {detail}")
                 if time.monotonic() >= deadline:
                     raise EngineTimeoutError(f"Wolfram worker exceeded {timeout:g}s during {action}")
                 time.sleep(0.04)
-            response = json.loads(out.read_text(encoding="utf-8-sig"))
+            response = json.loads(raw_response)
             if not isinstance(response, dict) or "ok" not in response:
                 raise ValueError("Missing worker result")
             if response.get("exception") == "EngineTimeoutError":
