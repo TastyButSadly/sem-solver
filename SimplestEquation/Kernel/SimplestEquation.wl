@@ -1,4 +1,5 @@
 BeginPackage["SimplestEquation`"];
+LogDerivativeReduction::usage = "LogDerivativeReduction[equation, u[z], z, q[z]] finds guarded linear auxiliary equations for u = q'/q by matching a differential identity.";
 ProfilePresentation::usage = "ProfilePresentation[union] produces compact profiles, equivalent coefficient definitions, conditions and alternative cases under the original guards. Set \"ODECoordinates\" -> True for branch maps over ODE parameters, or \"Both\" for both representations.";
 FormatEquationLaTeX::usage = "FormatEquationLaTeX[expr, target, var, options] formats an ODE/PDE residual in canonical descending N. A. Kudryashov notation.";
 FormatConditionLaTeX::usage = "FormatConditionLaTeX[cond, options] formats algebraic parameter restrictions and non-degeneracy guards as clean LaTeX.";
@@ -19,6 +20,11 @@ SolutionFamilies::usage = "SolutionFamilies[result] presents the verified famili
 SemSteps::usage = "SemSteps[problem,options] returns the five readable stages: substituted relation and jets, residual, coefficient system, conditional coefficient solution and reconstruction with checks.";
 PrintSemSteps::usage = "PrintSemSteps[result] prints the five stages of a SolveProblem or SemSteps result in InputForm.";
 CertifyFamily::usage = "CertifyFamily[problem,family] reruns nonempty-local-domain certification for a family produced with DomainCertification -> Basic and returns the updated family.";
+PlannedProblem::usage = "PlannedProblem[orig,aux,row] turns a guarded AnsatzPlan row into a problem.";
+BatchFamilies::usage = "BatchFamilies[result] retains joint parameter and verification conditions of raw solver families.";
+ScanSolutions::usage = "ScanSolutions[orig,auxiliaries] runs planned bases and returns Runs and a guarded Union.";
+PoleStrata::usage = "PoleStrata[residual,u[z],z] gives candidate integral pole orders and dominant-face guards over the complex numbers.";
+AnsatzPlan::usage = "AnsatzPlan[original,auxiliary] proposes guarded polynomial and rational bases for autonomous polynomial flows.";
 PoleBalance::usage = "PoleBalance[residual,u[z],z] (or PoleBalance[equation,u[z],z]) returns generic dominant pole orders, the leading-amplitude equation and the amplitude-dependent resonance equation. Degenerate balances that force a zero amplitude are dropped. FuchsPolynomial and FuchsIndices give the resonance polynomial after eliminating the leading amplitude; this is still not a full Painleve compatibility test.";
 LaurentAnsatz::usage = "LaurentAnsatz[generator, {minDegree, maxDegree}] builds a Laurent polynomial ansatz Sum[c_k generator^k] and records denominator guards when minDegree < 0.";
 RationalAnsatz::usage = "RationalAnsatz[generator, {numDegree, denDegree}] builds a normalized rational ansatz P(generator)/(1 + Q(generator)) with its denominator guard.";
@@ -36,7 +42,7 @@ $semLimits = <|"Discrete" -> 1, "RealGroup" -> 10, "Equilibria" -> 2,
   "CheapDomain" -> 0.1, "Certificate" -> 0.3, "LocalDomainSimplify" -> 0.25,
   "IntervalResolve" -> 1, "PointCheck" -> 0.05|>;
 loadFailed = False;
-With[{root = DirectoryName[$InputFileName], modules = {"Model.wl", "Differential.wl", "PDE.wl", "Gauge.wl", "Reconstruct.wl", "Solutions.wl", "Algebra.wl", "Classical.wl", "Profiles.wl", "Union.wl", "ODEProjection.wl", "ProfilePresentation.wl", "Presentation.wl", "LaTeX.wl", "SourceReport.wl", "Storage.wl"}},
+With[{root = DirectoryName[$InputFileName], modules = {"Model.wl", "Differential.wl", "PDE.wl", "SearchPlan.wl", "Reading.wl", "FirstIntegral.wl", "LogDerivative.wl", "NormalForm.wl", "PlotSample.wl", "Batch.wl", "Gauge.wl", "Reconstruct.wl", "Solutions.wl", "Algebra.wl", "Classical.wl", "Profiles.wl", "Union.wl", "ODEProjection.wl", "ProfilePresentation.wl", "Presentation.wl", "LaTeX.wl", "SourceReport.wl", "Storage.wl"}},
  With[{missing = Select[modules, !FileExistsQ[FileNameJoin[{root, #}]] &]},
   If[missing === {},
    Scan[Function[file, If[Get[FileNameJoin[{root, file}]] === $Failed, loadFailed = True]], modules],

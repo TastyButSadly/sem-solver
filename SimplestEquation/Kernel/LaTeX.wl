@@ -22,9 +22,8 @@ semSymbolTeX[s_Symbol, aliases_Association: <||>] := Module[{name, base, idx, te
   If[KeyExistsQ[aliases, s], Return[aliases[s]]];
   name = SymbolName[s];
   If[KeyExistsQ[aliases, name], Return[aliases[name]]];
-  If[name === "c0", Return["C_0"]];
-  If[name === "c1", Return["C_1"]];
-  If[name === "c2", Return["C_2"]];
+  If[StringMatchQ[name,"c"~~DigitCharacter..],
+    idx=StringDrop[name,1];Return["C_"<>If[StringLength[idx]===1,idx,"{"<>idx<>"}"]]];
   If[name === "z0", Return["z_0"]];
   If[KeyExistsQ[$semGreekNames, name], Return[$semGreekNames[name]]];
   (* Split trailing digits into subscript: a0 -> a_0, p12 -> p_{12} *)
@@ -42,7 +41,48 @@ semSymbolTeX[s_Symbol, aliases_Association: <||>] := Module[{name, base, idx, te
    Return["\\delta_{" <> StringDrop[name, 6] <> "}"]];
   If[StringMatchQ[name, "invariant" ~~ DigitCharacter ..],
    Return["I_{" <> StringDrop[name, 9] <> "}"]];
+  If[StringMatchQ[name, LetterCharacter .. ~~ "$" ~~ DigitCharacter ..],
+    Return[StringReplace[name, base : LetterCharacter .. ~~ "$" ~~ idx : DigitCharacter .. :>
+       base <> "_{\\$" <> idx <> "}"]]];
   If[StringLength[name] === 1, name, StringReplace[name, "_" -> "\\_"]]
+];
+
+(* These aliases preserve the index and polynomial of every Wolfram Root. *)
+rootNotationTeX[formula_, reserved_List] := Module[
+  {roots, groups, placeholders, replacements, aliases, variable, variableTeX,
+   labels, polynomials, sets, reduced, format, head, atomTeX},
+  roots = DeleteDuplicates[Cases[formula,
+     r_Root /; Length[r] === 2 && MatchQ[r[[1]], _Function] && IntegerQ[r[[2]]] :> r,
+     {0, Infinity}]];
+  If[roots === {}, Return[Null]];
+  groups = GatherBy[roots, First];
+  variable = Unique["rootVariable"];
+  polynomials = (First[#][[1]][variable] &) /@ groups;
+  If[!AllTrue[polynomials, PolynomialQ[#, variable] && FreeQ[#, _Root | _Slot | _Function] &],
+    Return[Null]];
+  placeholders = Table[Unique["rootLabel"], Length[roots]];
+  replacements = Thread[roots -> placeholders];
+  reduced = formula /. replacements;
+  If[!FreeQ[reduced, _Root] || (reduced /. Thread[placeholders -> roots]) =!= formula,
+    Return[Null]];
+  atomTeX = Join[reserved, StringReplace[reserved, RegularExpression["([A-Za-z]+)([0-9]+)"] -> "$1_$2"]];
+  head = "\\lambda";
+  labels = MapIndexed[Function[{group, position},
+     ("_{" <> If[Length[groups] > 1, ToString[First[position]] <> ",", ""] <>
+         ToString[#[[2]]] <> "}") & /@ group], groups];
+  While[AnyTrue[Flatten[labels], Function[label,
+      MemberQ[atomTeX, StringDelete[head, "\\"] <> StringDelete[label, "{" | "}"]]]],
+    head = head <> "'"];
+  labels = AssociationThread[Flatten[groups], (head <> # &) /@ Flatten[labels]];
+  variableTeX = If[MemberQ[reserved, "xi"], "\\xi'", "\\xi"];
+  aliases = Join[AssociationThread[placeholders, Lookup[labels, roots]], <|variable -> variableTeX|>];
+  Block[{$semStructuralTeX = True, semAtomCache},
+    semAtomCache[args___] := semAtomRender[args];
+    format[expr_] := semAtomTeX[expr, Global`$$NoTarget$$, Global`$$NoVar$$, "y", aliases];
+    sets = MapThread[Function[{group, polynomial},
+      format[polynomial] <> " = 0,\\quad " <> variableTeX <> "\\in\\{" <>
+      StringRiffle[Lookup[labels, group], ",\\; "] <> "\\}"], {groups, polynomials}];
+    <|"formula_latex" -> format[reduced], "definitions_latex" -> sets|>]
 ];
 
 (* Detect target function / derivative order for Kudryashov ordering. *)
@@ -68,7 +108,12 @@ semPDEDerivTeX[targetTeX_, {nx_Integer, nt_Integer}, {xVar_, tVar_}] :=
    - rational exponents formatted inline as x^{3/2}
    - coefficients always placed before dependent functions/derivatives
    - nested fractions flattened via Together *)
-semAtomTeX[expr_, targetHead_, var_, targetTeX_, aliases_Association, pdeVars_: None] := Module[
+semAtomTeX[expr_, targetHead_, var_, targetTeX_, aliases_Association, pdeVars_: None] :=
+ If[TrueQ[$semStructuralTeX],
+  semAtomCache[expr,targetHead,var,targetTeX,aliases,pdeVars],
+  semAtomRender[expr,targetHead,var,targetTeX,aliases,pdeVars]];
+
+semAtomRender[expr_, targetHead_, var_, targetTeX_, aliases_Association, pdeVars_] := Module[
   {f, num, den, nTeX, dTeX, base, exp, inner, s, factors, coeffPart, depPart,
    cTeX, depTeX, sortedDeps, terms, tSign, tBody, out},
   Which[
@@ -130,7 +175,7 @@ semAtomTeX[expr_, targetHead_, var_, targetTeX_, aliases_Association, pdeVars_: 
     Head[expr] === Exp, "e^{" <> semAtomTeX[First[expr], targetHead, var, targetTeX, aliases, pdeVars] <> "}",
     Head[expr] === Log, "\\ln\\!\\left(" <> semAtomTeX[First[expr], targetHead, var, targetTeX, aliases, pdeVars] <> "\\right)",
     Head[expr] === Times,
-      f = Together[expr];
+      f = If[TrueQ[$semStructuralTeX], expr, Together[expr]];
       num = Numerator[f]; den = Denominator[f];
       If[den =!= 1 && !MatchQ[num, _Integer] && !IntegerQ[den],
        nTeX = semAtomTeX[num, targetHead, var, targetTeX, aliases, pdeVars];
@@ -259,7 +304,7 @@ FormatConditionLaTeX[cond_, OptionsPattern[]] := Module[
     cond === True, "\\text{no additional restrictions}",
     cond === False, "\\text{contradictory}",
     Head[cond] === And,
-      clauses = DeleteCases[List @@ cond, True];
+      clauses = displayClauses[cond];
       StringRiffle[FormatConditionLaTeX[#, "Aliases" -> aliases] & /@ clauses, ",\\quad "],
     Head[cond] === Or,
       StringRiffle[MapIndexed[Function[{c, i},
@@ -267,8 +312,9 @@ FormatConditionLaTeX[cond_, OptionsPattern[]] := Module[
         List @@ cond], " \\quad\\text{or}\\quad "],
     Head[cond] === Equal,
       Module[{lhs = First[cond], rhs = Last[cond]},
+       If[lhs === 0,{lhs,rhs}={rhs,lhs}];
        If[rhs === 0,
-        semAtomTeX[Factor[lhs], Global`$$NoTarget$$, Global`$$NoVar$$, "y", aliases] <> " = 0",
+        semAtomTeX[factorDisplayEquality[lhs], Global`$$NoTarget$$, Global`$$NoVar$$, "y", aliases] <> " = 0",
         semAtomTeX[lhs, Global`$$NoTarget$$, Global`$$NoVar$$, "y", aliases] <> " = " <>
         semAtomTeX[rhs, Global`$$NoTarget$$, Global`$$NoVar$$, "y", aliases]]],
     Head[cond] === Unequal,

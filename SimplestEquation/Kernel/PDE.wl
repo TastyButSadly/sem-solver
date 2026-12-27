@@ -35,8 +35,16 @@ integrateTotalDerivative[expr_, target_, z_] := Module[
  If[rem === 0, antideriv, $Failed]
 ];
 
+(* Stable parameter names across candidate runs, including when c0 or c1
+   are already coefficients of the input equation. *)
+waveParameterName[context_, prefix_, start_, used_] := Module[{i=start},
+ While[MemberQ[used,prefix<>ToString[i]],i++];
+ Symbol[context<>prefix<>ToString[i]]
+];
+
 Options[ReducePDE] = {
  "WaveParameters" -> Automatic,
+ "WaveSubstitution" -> Automatic,
  "Integrate" -> Automatic,
  "MaxIntegrations" -> 2,
  "IntegrationConstants" -> Automatic,
@@ -46,19 +54,38 @@ Options[ReducePDE] = {
 
 ReducePDE[pde_, target_, odeTarget_, OptionsPattern[]] := Module[
  {uHead, vars, yHead, z, expr, waveParams, rules, reduced, intOpt, maxInt, intConsts,
-  constList = {}, intCount = 0, integrated, cSym},
+  constList = {}, intCount = 0, integrated, cSym, used, context, wave, coordinate},
  If[!MatchQ[target, _Symbol[__Symbol]] || !MatchQ[odeTarget, _Symbol[_Symbol]],
   Return[Failure["InvalidTargets", <|"Target" -> target, "ODETarget" -> odeTarget|>]]];
  uHead = Head[target]; vars = List @@ target;
  yHead = Head[odeTarget]; z = First[odeTarget];
  expr = residual[pde];
  If[MatchQ[expr, _Equal], Return[Failure["InvalidEquation", <|"Equation" -> pde|>]]];
+ context = Context[Evaluate[uHead]];
+ used = DeleteDuplicates[Cases[{pde,target,odeTarget,OptionValue["Assumptions"],
+   OptionValue["WaveParameters"],OptionValue["IntegrationConstants"],OptionValue["WaveSubstitution"]},
+   symbol_Symbol :> SymbolName[symbol], {0,Infinity}, Heads->True]];
  waveParams = OptionValue["WaveParameters"];
- If[waveParams === Automatic,
-  waveParams = If[Length[vars] === 2, {1, -Unique["waveSpeed"]},
-    Table[Unique["waveNumber"], {Length[vars]}]]];
- If[!ListQ[waveParams] || Length[waveParams] =!= Length[vars],
-  Return[Failure["InvalidWaveParameters", <|"WaveParameters" -> waveParams, "Variables" -> vars|>]]];
+ wave = OptionValue["WaveSubstitution"];
+ If[wave =!= Automatic,
+  coordinate=If[Head[wave]===Equal,
+    Which[Length[wave]=!=2,$Failed,First[wave]===z,Last[wave],Last[wave]===z,First[wave],True,$Failed],
+    wave];
+  If[coordinate===$Failed || !FreeQ[coordinate,z|uHead|yHead],
+   Return[Failure["InvalidWaveSubstitution",<|"Substitution"->wave|>]]];
+  waveParams = D[coordinate,#]& /@ vars;
+  If[!FreeQ[waveParams,Alternatives@@vars],
+   Return[Failure["NonAffineWaveSubstitution",<|"Substitution"->wave|>]]],
+  If[waveParams===Automatic,
+   waveParams=If[Length[vars]===2,{1,-waveParameterName[context,"c",0,used]},
+     Table[With[{parameter=waveParameterName[context,"k",i,used]},AppendTo[used,SymbolName[parameter]];parameter],
+       {i,Length[vars]}]]];
+  If[!ListQ[waveParams] || Length[waveParams]=!=Length[vars],
+   Return[Failure["InvalidWaveParameters",<|"WaveParameters"->waveParams,"Variables"->vars|>]]];
+  coordinate=waveParams.vars];
+ If[AllTrue[waveParams,TrueQ[#==0]&],
+   Return[Failure["ConstantWaveCoordinate",<|"Substitution"->wave|>]]];
+ used=Join[used,Cases[waveParams,s_Symbol:>SymbolName[s],{0,Infinity}]];
  rules = {
   HoldPattern[Derivative[ords__Integer][h_][args__]] /; h === uHead && {args} === vars :>
     (Times @@ MapThread[Power, {waveParams, {ords}}]) * Derivative[Total[{ords}]][yHead][z],
@@ -77,13 +104,14 @@ ReducePDE[pde_, target_, odeTarget_, OptionsPattern[]] := Module[
   integrated = integrateTotalDerivative[reduced, odeTarget, z];
   If[integrated === $Failed, Break[]];
   intCount++;
-  cSym = If[ListQ[intConsts] && Length[intConsts] >= intCount, intConsts[[intCount]], Unique["integrationConstant"]];
+  cSym = If[ListQ[intConsts] && Length[intConsts] >= intCount, intConsts[[intCount]], waveParameterName[context,"c",intCount,used]];
   AppendTo[constList, cSym];
+  If[Head[cSym]===Symbol,AppendTo[used,SymbolName[cSym]]];
   reduced = Expand[integrated + cSym],
   {maxInt}];
  <|"Residual" -> reduced, "Target" -> odeTarget, "Variable" -> z,
    "Assumptions" -> OptionValue["Assumptions"], "Domain" -> OptionValue["Domain"],
-   "WaveSubstitution" -> (z == waveParams . vars),
+   "WaveSubstitution" -> (z == coordinate),
    "WaveParameters" -> waveParams,
    "IntegrationCount" -> intCount,
    "IntegrationConstants" -> constList|>

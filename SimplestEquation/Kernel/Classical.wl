@@ -1,5 +1,5 @@
 (* Classical SEM: substitute, reduce derivatives, collect coefficients, Reduce, reconstruct, verify. *)
-Options[SolveProblem]={"TimeLimit"->300,"Reconstruct"->True,"PoleAnalysis"->True,"CoefficientStrategy"->"AlgebraicFirst","DomainCertification"->"Basic","ProgressFunction"->None,"GaugeNormalize"->False};
+Options[SolveProblem]={"TimeLimit"->300,"Reconstruct"->True,"PoleAnalysis"->True,"CoefficientStrategy"->"AlgebraicFirst","DomainCertification"->"Full","ProgressFunction"->None,"GaugeNormalize"->False};
 Options[IdentityConditions]={"TimeLimit"->300,"CoefficientStrategy"->"AlgebraicFirst"};
 
 firstFailure[l_List] := First[Select[l, FailureQ]];
@@ -155,7 +155,21 @@ IdentityRemainderZeroQ[remainder_, assumptions_] :=
   TrueQ[TimeConstrained[FullSimplify[Expand[remainder] == 0, assumptions],
     $semLimits["IdentitySimplify"], False]];
 
+(* Divide by a monomial in the abstract state before replacing the
+   state by a long formula. No symbolic leading coefficient is inverted. *)
+compactChartOutput[formula_,{state_}] := Module[{num,den,degree,scale,parts},
+ {num,den}={Numerator[formula],Denominator[formula]};
+ If[!AllTrue[{num,den},PolynomialQ[#,state]&],Return[formula]];
+ degree=Exponent[den,state];scale=Coefficient[den,state,degree];
+ If[!IntegerQ[degree] || degree<1 || !NumberQ[scale] ||
+    den=!=scale state^degree,Return[formula]];
+ parts=PolynomialQuotientRemainder[num,den,state];
+ First[parts]+Last[parts]/den
+];
+compactChartOutput[formula_,_] := formula;
+
 chartVerificationProof[chart_] := <|"States"->chart["States"],"DomainFactors"->chart["DomainFactors"],
+ "OutputFormula"->compactChartOutput[chart["Relation"],chart["States"]],
  "OutputDerivative"->totalDerivative[chart["Relation"],chart["States"],chart["Field"],chart["Problem"]["Variable"]]|>;
 
 buildSteps[p_, analyses_, families_, open_] := <|
@@ -377,7 +391,7 @@ specializeFamilyParameters[family_Association, problem_Association] := Module[
  equalities = Select[equalities, Lookup[counts, First[#], 0] === 1 &];
  rules = Rule @@@ equalities;
  If[rules === {}, Return[family]];
- keys = {"Formula", "AuxiliaryFormula", "DomainCondition", "RealityCondition", "OutputConstantCondition"};
+ keys = {"Formula", "AuxiliaryFormula", "DomainCondition", "RealityCondition", "OutputConstantCondition", "PresentationRelation"};
  updated = AssociationMap[Function[key,
    candidate = Quiet[Lookup[family, key] /. rules];
    If[FreeQ[candidate, Indeterminate | _DirectedInfinity], candidate, family[key]]],
@@ -385,15 +399,26 @@ specializeFamilyParameters[family_Association, problem_Association] := Module[
  Join[family, updated]
 ];
 
-SolveProblem[p_Association,OptionsPattern[]]:=Block[{$Assumptions=True},Module[
+SolveProblem[p_Association,OptionsPattern[]]:=Block[
+ {$Assumptions=True,$semFeasibilityCache=<||>,$semFeasibilityCalls=0,$semFeasibilityHits=0},Module[
  {deadline,compiled,charts,analyses={},families={},open={},analysis,cond,rule,sp,ass,auxiliaries,
   solved,aux,verified,remaining,constants,balance=None,branchCondition=True,branchRecords,auxCache=<||>,cacheKey,before,stage="Compile",auxAss,otherVariables,
   addFamily,identityVerified,branchChart,proof,method,component,verificationPath,equilibriaCovered=False,coefficientsComplete,
   progress=OptionValue["ProgressFunction"],report,branchIndex=0,domainOption=OptionValue["DomainCertification"],domainCertificateMode,steps,coverage,
-  gaugeInfo=None,workP=p},
+  gaugeInfo=None,workP=p,verificationCache=<||>,verificationCalls=0,verificationHits=0,
+  verificationSeconds=0,verifyCandidate,rawAux},
  If[TrueQ[OptionValue["GaugeNormalize"]],
   gaugeInfo = GaugeNormalizeProblem[p];
   If[TrueQ[Lookup[gaugeInfo, "Normalized", False]], workP = gaugeInfo["Problem"]]];
+ verifyCandidate[problem_,raw_,candidate_,conditions_,path_,certificate_] := Module[{key,result,seconds},
+   key=With[{mode=domainCertificateMode},HoldComplete[problem,raw,conditions,mode,path,certificate]];
+   If[KeyExistsQ[verificationCache,key],verificationHits++;Return[verificationCache[key]]];
+   verificationCalls++;
+   {seconds,result}=AbsoluteTiming[verifySolution[problem,candidate,conditions,domainCertificateMode,path,certificate]];
+   verificationSeconds+=seconds;
+   If[AssociationQ[result] && MemberQ[{"Verified","ResidualVerified","Rejected"},result["Status"]],
+     AssociateTo[verificationCache,key->result]];
+   result];
  addFamily[f_]:=Scan[Function[item, With[{specialized = specializeFamilyParameters[item, workP]},
    AppendTo[families,specialized]; report["FamilyVerified",specialized]]],
    Flatten[normalizeAlgebraicFamily[#, workP, analysis] & /@ normalizeSquareFamily[f, chart], 1]];
@@ -481,7 +506,7 @@ SolveProblem[p_Association,OptionsPattern[]]:=Block[{$Assumptions=True},Module[
      AssociateTo[auxCache,cacheKey->solved]];
     If[ListQ[solved],auxiliaries=(<|"Formula"->(workP["AuxiliaryTarget"]/.#),"Conditions"->True|>&)/@solved]];
    If[auxiliaries==={},AppendTo[open,<|"Operation"->"AuxiliarySolution","Equation"->sp["Auxiliary"],"Condition"->cond,"Rules"->rule|>]];
-   Do[aux=candidate["Formula"];constants=DeleteDuplicates[Cases[aux,C[_Integer],Infinity]];
+   Do[rawAux=candidate["Formula"];aux=rawAux;constants=DeleteDuplicates[Cases[aux,C[_Integer],Infinity]];
     aux=aux/.Thread[constants->Table[Unique["integration"],{Length[constants]}]];
     If[!FreeQ[aux,Head[workP["AuxiliaryTarget"]]]||!FreeQ[aux,_ConditionalExpression],
      AppendTo[open,<|"Operation"->"ExplicitAuxiliaryFormula","Formula"->aux,"Condition"->branchCondition|>];Continue[]];
@@ -497,7 +522,7 @@ SolveProblem[p_Association,OptionsPattern[]]:=Block[{$Assumptions=True},Module[
       component==="PolynomialSquare",False,
       chart["ID"]==="squared-flow","SquaredIdentity",
       True,"Identity"];
-    verified=verifySolution[sp,aux,ass&&candidate["Conditions"],domainCertificateMode,verificationPath,proof];
+    verified=verifyCandidate[sp,rawAux,aux,ass&&candidate["Conditions"],verificationPath,proof];
     If[MemberQ[{"Verified","ResidualVerified"},verified["Status"]],addFamily[Join[verified,<|"Source"->"ClassicalSEM","CoefficientRules"->rule,"ParameterCondition"->branchCondition,
       "AuxiliaryMethod"->Lookup[candidate,"Method","DSolve"],"AuxiliaryInitialChart"->Lookup[candidate,"InitialChart",None],
       "AuxiliaryConstants"->Lookup[candidate,"Constants",{}]|>,
@@ -524,6 +549,8 @@ SolveProblem[p_Association,OptionsPattern[]]:=Block[{$Assumptions=True},Module[
      "Scope"->"Supplied rational relation, scalar polynomial flow or squared polynomial slope; constant auxiliary roots are retained."|>,
    "Reconstruction"-><|"Status"->If[TrueQ[OptionValue["Reconstruct"]],If[open==={},"CandidatesComputed","Unfinished"],"NotRequested"],"Coverage"->coverage,
      "CoverageScope"->"Registered quadratic and Bernoulli flows, and complex scalar squared flows of polynomial degree at most four with classified equilibria. Generic DSolve has no completeness guarantee."|>,
+   "VerificationWork"-><|"calls"->verificationCalls,"exact_reuses"->verificationHits,"seconds"->verificationSeconds,
+     "feasibility_calls"->$semFeasibilityCalls,"feasibility_reuses"->$semFeasibilityHits|>,
    "Verification"-><|"ResidualsVerified"->Count[Lookup[families,"Status"],"Verified"|"ResidualVerified"],
      "LocalDomainsEstablished"->Count[Lookup[families,"Status"],"Verified"]|>,
    "Unresolved"->open,"Claim"->"SEM identities and checked formulas on recorded domains; no claim of all original-ODE solutions."|>,
