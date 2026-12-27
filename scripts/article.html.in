@@ -85,7 +85,7 @@ $$y=C_0-12\wp(w;g_2,g_3),$$
 <section id="workflow">
 <h2>Run SEM Solver</h2>
 <p>Symbolic calculations require Wolfram Engine or Mathematica 14+ with an active license. Use the Wolfram Language paclet directly or install the Python interface in a Python 3.10+ virtual environment.</p>
-<details><summary>Python installation</summary><button class="copy-btn" data-copy="inst-pip">Copy</button><pre id="inst-pip">python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
+<details><summary>Python installation</summary><button class="copy-btn" data-copy="inst-pip">Copy</button><pre id="inst-pip">python -m pip install git+https://github.com/TastyButSadly/sem-solver.git
 sem doctor
 sem web</pre></details>
 <details><summary>Install with an AI agent</summary><button class="copy-btn" data-copy="inst-agent">Copy</button><pre id="inst-agent">Install SEM Solver from https://github.com/TastyButSadly/sem-solver.git in a local folder, connect its MCP server using `sem mcp-config`, and run `sem doctor`.</pre></details>

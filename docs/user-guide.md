@@ -24,6 +24,36 @@ If `wolframscript` is installed outside `PATH`, set `SEM_WOLFRAMSCRIPT` (and opt
   export SEM_WOLFRAMSCRIPT=/usr/local/bin/wolframscript
   ```
 
+### First search
+
+Run `sem solve "u'' - 2 u^3 + 2 u = 0" --summary -v`. The time limit is per
+candidate. See [automatic and manual search](batch.md) for the Python API,
+conditional unions and how to diagnose failed attempts.
+
+### Reading automatic results
+
+Automatic `solve` keeps the original families and their conditions in `result.data["runs"]`.
+`result.solution_groups` provides the compact view used in the browser and report. This view uses projected groups when the kernel can remove
+auxiliary parameters from the conditions without changing the displayed formula.
+Parameters of the input equation, constants used by the formula, and symbols used
+in restrictions that depend on the independent variable are retained. The kernel
+uses exact elimination for supported polynomial conditions. If elimination is
+unsupported or times out, the original conditions accompany that solution.
+
+Specialized normal forms may summarize several parameterizations. The local web
+interface lets you expand each form to inspect its admissible parameters and
+original formulas. Select rendered math and copy it to obtain LaTeX.
+
+### Testing a logarithmic derivative reduction
+
+Use Solver.log_derivative_reduction to test whether a polynomial autonomous
+ODE admits a reduction through u = q'/q. The result gives the auxiliary
+equation, the joint parameter conditions, and the restriction q != 0.
+An empty result means that the tested identity did not match. Automatic solve tries these reductions alongside pole-balance candidates. It
+runs autonomous candidates and, for a variable coefficient, the zero-level
+case when that case is autonomous. Pass detect_log_derivative=False for a
+pole-balance comparison, or give manual relations to run only those relations.
+
 ## 3. Equation syntax (LaTeX & Wolfram)
 
 Equations can be entered directly in LaTeX or in Wolfram Language notation:
@@ -36,12 +66,13 @@ Equations can be entered directly in LaTeX or in Wolfram Language notation:
 | $\tanh(z),\; \wp(z; g_2, g_3)$ | `\tanh(z)` | `Tanh[z]`, `WeierstrassP[z, {g2, g3}]` |
 | $a \neq 0 \land b \neq 0$ | — (pass via `--assume`) | `a != 0 && b != 0` |
 
-For PDEs, pass `--pde` (or `is_pde=True` in Python). Run `sem pole-balance` (or click **Which ansatz?** in `sem web`) to compute dominant pole orders and suggested ansatz degrees.
+For PDEs, pass `--pde` (or `is_pde=True` in Python). Run `sem pole-balance` to compute dominant pole orders and suggested ansatz degrees.
 
 ## 4. Built-in auxiliary presets
 
 | Preset | Auxiliary ODE | Solution classes |
 | --- | --- | --- |
+| `linear` | $q' = k q$ | Exponential profiles with a fresh symbolic rate |
 | `riccati` | $q' = K - q^2$ | Hyperbolic, trigonometric, and rational waves |
 | `riccati_full` | $q' = p_0 + p_1 q + p_2 q^2$ | Full 3-parameter Riccati flow (use with `--gauge`) |
 | `bernoulli` | $q' = a_1 q + a_2 q^k$ | Bernoulli waves (default $k = 3$) |
@@ -91,5 +122,5 @@ Restart the client and ask it to call `sem_check_environment`. If the five tools
 
 - **`wolframscript not found`** — install Wolfram Engine or set `SEM_WOLFRAMSCRIPT`.
 - **License activation** — run `wolframscript` interactively once in a terminal and sign in with your Wolfram ID.
-- **Large parametric systems** — increase `--time-limit 120` or pass `--gauge` with `*_full` presets.
+- **Large parametric systems** — increase the default of 300 seconds per candidate with `--time-limit 900` or pass `--gauge` with `*_full` presets.
 - **`sem` not on `PATH`** — invoke via `python -m simplest_equation ...`.

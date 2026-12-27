@@ -14,6 +14,19 @@ sem examples
 sem doctor
 ```
 
+## Automatic search
+
+```python
+from simplest_equation import Solver
+
+result = Solver().solve("u'' - 2 u^3 + 2 u = 0")
+print(result.summary())
+```
+
+This searches five flows and merges matching formulas with their joint conditions.
+To plan bases for one flow pass `auxiliary_equation="riccati"`. Use `sem solve "u'' - 2 u^3 + 2 u = 0" --summary -v`
+to watch progress. Each candidate has its own time limit.
+
 ## Verify a solution
 
 Run the built-in example to check whether the hyperbolic tangent solves the nonlinear phi-four equation.

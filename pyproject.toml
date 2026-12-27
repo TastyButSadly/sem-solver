@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "simplest-equation"
-version = "0.0.0"
+version = "0.6.0"
 description = "Exact solutions of nonlinear ODEs/PDEs by Kudryashov's simplest-equation method: Python library, CLI, MCP server for AI assistants and a local web page (Wolfram Engine backend)."
 readme = "PYPI.md"
 license = { text = "MIT" }
@@ -21,6 +21,7 @@ classifiers = [
 dependencies = []   # deliberately none: the only external requirement is Wolfram Engine
 
 [project.optional-dependencies]
+plots = ["matplotlib>=3.8"]
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.urls]
@@ -50,6 +51,8 @@ include = [
   "/scripts/install.ps1",
   "/scripts/install.sh",
   "/docs/user-guide.md",
+  "/docs/batch.md",
+  "/CHANGELOG.md",
   "/docs/wolfram-guide.md",
   "/docs/assets/kdv.png",
   "/README.md",

@@ -12,7 +12,7 @@ The solver automates the algebra behind **N. A. Kudryashov’s Simplest Equation
 
 The `SimplestEquation` paclet performs the symbolic calculations in **Wolfram Language**. Use it directly in Mathematica or work through the Python API, command line, local browser interface or MCP server.
 
-[Project overview](https://tastybutsadly.github.io/sem-solver/) · [Quick start](#quick-start) · [Install with an AI agent](#install-with-an-ai-agent) · [User guide](docs/user-guide.md) · [Wolfram Language](docs/wolfram-guide.md) · [Worked example](#4-worked-example-from-nonlinear-pde-to-exact-formula) · [Contributing](CONTRIBUTING.md)
+[Project overview](https://tastybutsadly.github.io/sem-solver/) · [Quick start](#quick-start) · [Install with an AI agent](#install-with-an-ai-agent) · [Batch search](docs/batch.md) · [User guide](docs/user-guide.md) · [Wolfram Language](docs/wolfram-guide.md) · [Worked example](#4-worked-example-from-nonlinear-pde-to-exact-formula) · [Contributing](CONTRIBUTING.md)
 
 ## The idea behind the method
 
@@ -39,13 +39,16 @@ Verify the connection and tell me if Wolfram needs activation.
 
 ### Python package
 
-In an active Python 3.10+ virtual environment, install the [prebuilt wheel](https://github.com/TastyButSadly/sem-solver/releases/tag/downloads) directly from GitHub.
+In an active Python 3.10+ virtual environment, install from GitHub with Git available. For a local checkout, run `python -m pip install .` from its root instead.
 
 ```bash
-python -m pip install https://github.com/TastyButSadly/sem-solver/releases/download/downloads/simplest_equation-0.0.0-py3-none-any.whl
+python -m pip install git+https://github.com/TastyButSadly/sem-solver.git
 sem doctor
 sem examples verify-tanh
+sem web
 ```
+
+In the browser, choose **Examples → Linear equation** and click **Solve** for a short first calculation.
 
 ### Docker
 
@@ -219,10 +222,11 @@ sem web
 
 Launches a local web workspace at `http://127.0.0.1:8765/`:
 
-- Enter any ODE or PDE in **LaTeX** (with live KaTeX math preview) or **Wolfram** syntax.
-- Click **Which ansatz?** to compute dominant pole orders and Fuchs indices, then launch any suggested preset with **Use & Solve**.
-- Enable **Show derivation steps (logs)** to inspect the substituted ansatz, residual, polynomial coefficient system, and `Reduce` branches.
-- Export formulas via **Copy LaTeX**, **Copy `\input` body** (for Overleaf and LaTeX manuscripts), **Copy Markdown**, or **Download `.tex`**.
+- Enter an equation in **LaTeX** or **Wolfram Language** with a live math preview. Choose **PDE · Traveling wave** to reduce a PDE to an ODE.
+- Open **Simplest equations** to choose auxiliary equations, or **Settings** for assumptions and a custom relation.
+- Expand a formula to see its parameters and restrictions. A plot loads when admissible parameters can be found.
+- Open **Export** to download LaTeX source or a PDF. PDF export requires [Tectonic](https://tectonic-typesetting.github.io/) on PATH.
+- Use **History** to reopen a recent calculation on the same machine.
 
 ### 6.2 Command-Line Interface
 
@@ -238,6 +242,11 @@ sem solve "u_t + a u u_x + c u_{xxx} = 0" --pde --aux riccati --ansatz "a0 + a1*
 
 # Scan multiple auxiliary presets (Riccati, Bernoulli, Weierstrass cubic, quartic)
 sem scan "u'' - 2 u^3 + 2 u = 0"
+sem scan "u'[z] == a*u[z]" --flow "q'[z] == k*q[z]" --json
+
+# Save successful attempts, then resume after interruption
+sem solve "u'' - 2 u^3 + 2 u = 0" --checkpoint search.json --summary -v
+sem resume search.json --json
 
 # Verify a closed-form expression by direct symbolic substitution
 sem verify "u''[z] - 2 u[z]^3 + 2 u[z] == 0" --ansatz "a0 + a1*q[z]" --coeffs "a0, a1" --aux "q'[z] == 1 - q[z]^2" --formula "Tanh[z]" --conditions "a0 == 0 && a1 == 1"
@@ -250,13 +259,13 @@ from simplest_equation import Solver
 
 solver = Solver()
 
-result = solver.solve(
-    "u'' - 2 u^3 + 2 u = 0",
-    auxiliary_equation="riccati",
-    ansatz="a0 + a1*q[z]",
-    coefficients="a0, a1",
-)
+# Default search tries five flows. Each candidate gets its own time budget.
+result = solver.solve("u'' - 2 u^3 + 2 u = 0")
+print(result.summary())
+for problem in result.failures:
+    print(problem)
 
+print(len(result.solution_groups), "compact formula groups")
 for fam in result.verified_families:
     print(fam.status, "|", fam.formula, "| LaTeX:", fam.formula_latex)
 
@@ -264,6 +273,11 @@ for fam in result.verified_families:
 tex = solver.export_latex("u'' - 2 u^3 + 2 u = 0", auxiliary_equation="riccati")
 print(tex.latex_content)
 ```
+
+[Automatic and manual searches](docs/batch.md) explains how to select flows,
+supply custom relations, read joint conditions and inspect partial results.
+To restrict planning to one flow pass `auxiliaries=["riccati"]`. For exactly
+one attempt also specify an explicit relation. [Changes in 0.6.0](CHANGELOG.md).
 
 ### 6.4 Wolfram Language
 

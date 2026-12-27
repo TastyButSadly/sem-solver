@@ -28,6 +28,12 @@ jobs:
         run: pytest -m "not wolfram" -v
       - name: Build wheel and sdist
         run: python -m build
+      - name: Test installed wheel
+        run: |
+          python -m pip install --no-deps --force-reinstall dist/*.whl
+          python -m pytest -m "not wolfram"
+          sem solve --help
+          sem resume --help
 
   wolfram:
     # Keep licensed machines off public and pull request builds.
@@ -38,10 +44,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Python package
         shell: powershell
-        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+        run: |
+          python -m pip install build pytest
+          python -m build
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $wheel = Get-ChildItem dist/*.whl | Select-Object -First 1
+          python -m pip install --force-reinstall $wheel.FullName
       - name: Run Kernel tests
         shell: powershell
         run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run-wolfram.ps1 -File scripts/test-new-core.wls
+      - name: Check symbolic parameter branches
+        shell: powershell
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run-wolfram.ps1 -File scripts/check-pole-branches.wls
       - name: Run Python/Wolfram integration tests
         shell: powershell
         run: pytest -m wolfram -v
