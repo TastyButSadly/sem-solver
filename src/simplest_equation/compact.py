@@ -23,11 +23,11 @@ def _factor_cases(group, cases):
     common = set.intersection(*(set(keys) for keys in minimal))
 
     def section(keys, selected):
-        return [[tex for key, tex in cases[keys].items() if key in selected and key[0] == kind]
+        return [[term["tex"] for key, term in cases[keys].items() if key in selected and key[0] == kind]
                 for kind in (0, 1)]
 
     group["guard_alternatives"] = [
-        [key for _, key in cases[keys]] for keys in minimal
+        [term["key"] for term in cases[keys].values()] for keys in minimal
     ]
     group["common"] = section(minimal[0], common)
     group["cases"] = [] if len(minimal) == 1 else [
@@ -35,7 +35,7 @@ def _factor_cases(group, cases):
 
 
 def _terms(parts):
-    return {(kind, term["key"]): term["tex"]
+    return {(kind, term.get("canonical", term["key"])): term
             for kind, section in enumerate(parts) for term in section}
 
 
@@ -59,7 +59,8 @@ def _reduced_groups(rows, sources, sign_pairs):
                     return None
                 symbolic = bool(view.get("symbolic"))
                 formula = view["formula"]
-                key = (formula, row.get("status"), tuple(row.get("integration_constants", ())), symbolic)
+                constants = () if view.get("value_coordinate") else tuple(row.get("integration_constants", ()))
+                key = (formula, row.get("status"), constants, symbolic)
                 group, cases, refs, indices = buckets.setdefault(key, (
                     {"formula": formula, "formula_latex": view["tex"]}, {}, {}, {}))
                 if compact := view.get("compact"):
@@ -78,21 +79,48 @@ def _reduced_groups(rows, sources, sign_pairs):
         group["indices"] = list(indices)
         group["sources"] = list(refs.values())
         _factor_cases(group, cases)
-        guard_key = (status, constants, frozenset(cases))
-        pool = waiting[guard_key]
-        pair = next(((other, certificate) for other, certificate in symbolic_pairs[formula].items()
-                     if symbolic and other in pool), None)
-        if pair is None:
+        pool = waiting[status, constants]
+        pairs = symbolic_pairs[formula]
+        match = next(
+            (key for key, certificate in pairs.items()
+             if key in pool and (pool[key][1].keys() == cases.keys() or certificate.get("symbol"))),
+            None,
+        ) if symbolic else None
+        if match is None:
             if symbolic:
-                pool[formula] = group
+                pool[formula] = group, cases
             groups.append(group)
             continue
-        other_formula, certificate = pair
-        other = pool.pop(other_formula)
-        other["sign_parameter"] = certificate["parameter"]
-        paired = certificate["tex"]
-        other["formula_latex"] = paired
+        other, other_cases = pool.pop(match)
+        certificate = pairs[match]
+        label = certificate["parameter"]
+        upper_sign = certificate.get("upper_sign")
+        if upper_sign is None:
+            other["sign_parameter"] = label
+        else:
+            other["upper_sign"] = upper_sign
+            if certificate.get("correlated_signs"):
+                other["correlated_signs"] = True
+        other["formula_latex"] = certificate["tex"]
         other["paired"] = True
+        if symbol := certificate.get("symbol"):
+            other["parameterized_formula"] = certificate["formula"]
+            if other_cases.keys() != cases.keys():
+                variants = []
+                signed_cases = {}
+                for expression, branch, guards in ((match, other, other_cases), (formula, group, cases)):
+                    sign = 1 if expression == certificate["first"] else -1
+                    sign_tex = f"{label} = {sign}"
+                    if upper_sign is not None:
+                        sign_tex = r"	ext{Upper sign}" if sign == upper_sign else r"	ext{Lower sign}"
+                    selector = {"key": f"{symbol} == {sign}", "tex": sign_tex}
+                    variants.append({"formula": expression, "sign": sign,
+                                     "guard_alternatives": branch["guard_alternatives"]})
+                    for terms in guards.values():
+                        joint = {**terms, (0, selector["key"]): selector}
+                        signed_cases[frozenset(joint)] = joint
+                other["variants"] = variants
+                _factor_cases(other, signed_cases)
         other["formulas"].append(formula)
         other.pop("compact", None)
         other["indices"] = sorted(set(other["indices"] + group["indices"]))

@@ -194,6 +194,19 @@ expressions represented by the group, including both expressions when a sign
 pair shares one display formula. Each item of `guard_alternatives` is a list of
 conditions that hold together. A group applies when any of those lists holds.
 The `sources` pairs index `result.runs` and the original family records (1-based).
+If two signs have different restrictions, `parameterized_formula` uses the
+selector in the joint alternatives. `variants` exposes each signed formula
+with its own restrictions for clients that prefer separate cases.
+
+The kernel normalizes rational expressions, rational charts in Weierstrass
+functions and constant values before grouping. It preserves exclusions from
+the source expression, including removable holes. Free-coordinate changes
+also transform the entire guard. The original source records remain available
+for verification and plotting. In Wolfram Language, `ScanSolutions` exposes
+these normalized formula charts in `result["CompactUnion"]`. Unsupported
+identities stay as separate charts. For example, comparing charts on different elliptic curves requires
+a map between the curves and its domain before the charts can share a formula.
+
 Each entry refers to the original family indices. Two formulas can share
 one line with paired signs only when the restrictions, including domain
 and reality, match. Verification metadata stays with each source. The Wolfram formatter

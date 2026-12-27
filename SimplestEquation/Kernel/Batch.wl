@@ -48,15 +48,31 @@ BatchFamilies[result_Association, OptionsPattern[]] := Module[{families,original
  If[TrueQ[OptionValue["Canonical"]], canonicalBatchFamily[#,original]& /@ families, families]
 ];
 
-batchUnion[runs_] := Module[{records, merge},
+batchUnion[runs_, original_: None] := Module[{records, view, merge, z, protected},
  records = Flatten[MapIndexed[Function[{run,id},
    If[AssociationQ[run["Result"]],
     MapIndexed[Function[{family,idx},Append[family,"Origin"->Join[id,idx]]],
       BatchFamilies[run["Result"]]],{}]],runs],1];
+ If[AssociationQ[original],
+   z = original["Variable"];
+   protected = SymbolName /@ constantSymbols[original];
+   view[f_] := Module[{formula, parts, valueCoordinate, guard, rules},
+     {formula, parts} = compactDisplay[f["Formula"], fullGuard[f], z];
+     rules = presentationCoordinateRules[formula, parts, protected];
+     {formula, parts} = {formula, parts} /. rules;
+     {formula, parts, valueCoordinate} = canonicalPresentation[formula, parts, z, protected,
+       Lookup[f,"IntegrationConstants",{}], Lookup[original,"Domain",Complexes]];
+     guard = And @@ Flatten[parts,1];
+     Join[f,<|"Formula"->formula,"Conditions"->guard,"DomainCondition"->True,
+       "RealityCondition"->True,
+       "IntegrationConstants"->If[valueCoordinate,{},Lookup[f,"IntegrationConstants",{}]]|>]
+   ];
+   records = view /@ records];
  merge[group_] := <|"Formula"->First[group]["Formula"],
    "IntegrationConstants"->Lookup[First[group],"IntegrationConstants",{}],
    "Status"->First[group]["Status"],
-   "Alternatives"->(KeyTake[#,{"Conditions","DomainCondition","RealityCondition","Origin"}]& /@ group),
+   "Alternatives"->(KeyTake[#,
+     {"Conditions","DomainCondition","RealityCondition","Origin"}]& /@ group),
    "Condition"->Or @@ (Function[f,f["Conditions"] && Lookup[f,"DomainCondition",True] && Lookup[f,"RealityCondition",True]] /@ group)|>;
  merge /@ GatherBy[records, {#["Formula"],Lookup[#,"IntegrationConstants",{}],#["Status"]}&]
 ];
@@ -71,5 +87,5 @@ ScanSolutions[orig_Association, auxiliaries_List, opts:OptionsPattern[]] := Modu
     plan === {},{<|"Auxiliary"->aux,"Result"->Failure["NoBasis",<||>]|>},
     True,run[aux,#]& /@ plan]];
  runs = Flatten[scan /@ auxiliaries,1];
- <|"Runs"->runs,"Union"->batchUnion[runs]|>
+ <|"Runs"->runs,"Union"->batchUnion[runs],"CompactUnion"->batchUnion[runs,orig]|>
 ];

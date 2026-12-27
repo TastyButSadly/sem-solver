@@ -122,3 +122,24 @@ def test_planned_preset_does_not_bind_ode_parameters():
     assert response["ok"], response
     guards = " ".join(row["guard"] for row in response["plans"])
     assert "a2" in guards and "semAux" in guards
+
+def test_real_sign_notation_uses_plus_minus_for_a_single_signed_term():
+    _require_wolfram()
+    from simplest_equation.engine import WolframEngine
+
+    result = WolframEngine().run("presentation_sign_pairs", {
+        "formulas": ["a-x", "a+x", "1/(b-x)", "1/(b+x)", "(a-x)/(b-y)", "(a+x)/(b+y)", "(p-x)/(q+y)", "(p+x)/(q-y)"],
+    }, 30)
+    assert result["ok"], result
+    by_first = {row["first"]: row for row in result["pairs"]}
+    direct = by_first["a-x"]
+    assert direct["upper_sign"] == -1
+    assert r"\pm" in direct["tex"] and r"\epsilon" not in direct["tex"]
+    reciprocal = by_first["1/(b-x)"]
+    assert reciprocal["upper_sign"] == -1
+    assert r"\pm" in reciprocal["tex"] and r"\epsilon" not in reciprocal["tex"]
+    correlated = by_first["(a-x)/(b-y)"]
+    assert correlated["correlated_signs"] and correlated["tex"].count(r"\pm") == 2
+    opposed = by_first["(p-x)/(q+y)"]
+    assert opposed["correlated_signs"]
+    assert r"\pm" in opposed["tex"] and r"\mp" in opposed["tex"]

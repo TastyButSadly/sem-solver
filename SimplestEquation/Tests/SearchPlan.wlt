@@ -61,3 +61,12 @@ VerificationTest[Module[{k,j,z,fs},
  fs=SimplestEquation`BatchFamilies[<|"Families"->{
     <|"Formula"->z+k^2,"IntegrationConstants"->{k}|>,<|"Formula"->z+j,"IntegrationConstants"->{j}|>}|>];
  UnsameQ@@Lookup[fs,"Formula"]],True,TestID->"No silent nonlinear identification"]
+
+VerificationTest[Module[{u,z,rows,merged},
+ rows={<|"Result"-><|"Families"->{
+    <|"Formula"->0,"Status"->"Verified","DomainCondition"->z!=0|>,
+    <|"Formula"->1,"Status"->"Verified","DomainCondition"->z!=1|>}|>|>};
+ merged=SimplestEquation`Private`batchUnion[rows,<|"Variable"->z,"Target"->u[z]|>];
+ Length[merged]===1 && With[{c=First[merged]["Formula"]},
+   TautologyQ[Equivalent[First[merged]["Condition"],(c==0&&z!=0)||(c==1&&z!=1)]]]],
+ True,TestID->"Compact Wolfram union keeps domains tied to each constant"]

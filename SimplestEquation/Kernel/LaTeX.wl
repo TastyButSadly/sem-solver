@@ -21,6 +21,8 @@ $semGreekNames = <|
 semSymbolTeX[s_Symbol, aliases_Association: <||>] := Module[{name, base, idx, texBase},
   If[KeyExistsQ[aliases, s], Return[aliases[s]]];
   name = SymbolName[s];
+  If[Context[s] === "SimplestEquation`Private`" &&
+     StringMatchQ[name,"semValue"~~RepeatedNull["x"]], Return["c_{0}"]];
   If[KeyExistsQ[aliases, name], Return[aliases[name]]];
   If[StringMatchQ[name,"c"~~DigitCharacter..],
     idx=StringDrop[name,1];Return["C_"<>If[StringLength[idx]===1,idx,"{"<>idx<>"}"]]];

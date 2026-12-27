@@ -160,3 +160,32 @@ def test_symbolic_sign_certificate_is_only_used_with_identical_guards():
     data["runs"][0]["families"][1] = source(2, "-x", "x>0")
     present_cases(data)
     assert len(data["display_groups"]) == 2
+
+
+def test_symbolic_sign_pair_with_different_guards_keeps_joint_cases():
+    def source(index, formula, guard):
+        return {
+            "index": index,
+            "presentation": {"symbolic": True, "formula": formula, "tex": formula,
+                             "parts": [[], [{"key": guard, "tex": guard}]]},
+        }
+
+    data = {
+        "families": [{"index": n, "status": "Verified",
+                      "alternatives": [{"sources": [[1, n]]}]} for n in (1, 2)],
+        "runs": [{"families": [source(1, "x", "z!=0"), source(2, "-x", "z!=1")]}],
+        "sign_pairs": [{"first": "x", "second": "-x", "tex": r"\pm x",
+                        "parameter": r"\epsilon", "symbol": "sgn", "formula": "sgn*x", "upper_sign": 1}],
+    }
+    present_cases(data)
+    group, = data["display_groups"]
+    assert group["parameterized_formula"] == "sgn*x"
+    assert group["upper_sign"] == 1 and "sign_parameter" not in group
+    assert group["cases"] == [[[r"	ext{Upper sign}"], ["z!=0"]],
+                               [[r"	ext{Lower sign}"], ["z!=1"]]]
+    assert group["guard_alternatives"] == [["z!=0", "sgn == 1"], ["z!=1", "sgn == -1"]]
+    assert group["variants"] == [
+        {"formula": "x", "sign": 1, "guard_alternatives": [["z!=0"]]},
+        {"formula": "-x", "sign": -1, "guard_alternatives": [["z!=1"]]},
+    ]
+    assert group["sources"] == [[1, 1], [1, 2]]

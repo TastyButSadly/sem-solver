@@ -100,20 +100,53 @@ eqToTeX[expr_, target_, var_] := Module[{s},
   If[StringQ[s], StringReplace[s, {"SEMUser`" -> "", "SimplestEquation`Private`" -> ""}], cleanStr[expr]]
 ];
 
+pairedFormulaNotation[expr_, sign_, label_] := Module[
+ {render, affineQ, direct, paths, subexpressions, upper, placeholders, replacements, aliases},
+ render[value_, aliases_: <||>] := SimplestEquation`Private`semAtomTeX[
+   value, Global`$$NoTarget$$, Global`$$NoVar$$, "y", aliases];
+ affineQ[value_] := PolynomialQ[value,sign] && Exponent[value,sign]===1;
+ direct[value_, upperSign_: Automatic] := Module[{base=value/.sign->0, term, positive, latex, naturalSign},
+   term=Coefficient[value,sign];
+   positive=SimplestEquation`Private`presentationUnsigned[term];
+   naturalSign=If[positive===term,1,-1];
+   latex=render[positive];
+   If[Head[positive]===Plus,latex="\\left("<>latex<>"\\right)"];
+   <|"tex"->If[base===0,"",render[base]<>" "]<>
+     If[upperSign===Automatic || upperSign===naturalSign,"\\pm ","\\mp "]<>latex,
+     "upper_sign"->naturalSign|>
+ ];
+ If[affineQ[expr],Return[direct[expr]]];
+ If[SimplestEquation`Private`presentationScoped[expr],
+   Return[<|"tex"->render[expr,<|sign->label|>]|>]];
+ (* The highest affine ancestors are disjoint. They can share one choice
+    even when the complete expression is a quotient or has a nonlinear head. *)
+ paths=DeleteDuplicates[Function[position,
+   SelectFirst[Table[Take[position,n],{n,Length[position]}],affineQ[Extract[expr,#]]&]]
+   /@ Position[expr,sign,{0,Infinity},Heads->False]];
+ subexpressions=Extract[expr,paths];
+ upper=direct[First[subexpressions]]["upper_sign"];
+ placeholders=Table[Unique["signedPart"],{Length[paths]}];
+ replacements=Thread[paths->placeholders];
+ aliases=AssociationThread[placeholders,
+   ("\\left("<>direct[#,upper]["tex"]<>"\\right)")& /@ subexpressions];
+ <|"tex"->render[ReplacePart[expr,replacements],aliases],"upper_sign"->upper,
+   "correlated_signs"->(Length[paths]>1)|>
+];
+
 pairPresentationFormulas[strings_List] := Module[{rows,buckets,out,first,second,sign,expr,labels,label},
  rows=({#,parseUserExpr[#]}& /@ DeleteDuplicates[strings]);
  buckets=GatherBy[rows,SimplestEquation`Private`presentationSignShape[Last[#]]&];
  out=Reap[Do[
    {first,second}=pair;
    If[LeafCount[{Last[first],Last[second]}]>3000,Continue[]];
-   sign=Unique["presentationSign"];
+   sign=Unique["semPresentationSign"];
    expr=SimplestEquation`Private`presentationSignMerge[Last[first],Last[second],sign];
    If[expr===$Failed,Continue[]];
    labels=SimplestEquation`Private`semSymbolTeX /@
      SimplestEquation`Private`constantSymbols[{Last[first],Last[second]}];
    label=First[Complement[Table["\\epsilon_{"<>ToString[i]<>"}",{i,Length[labels]+1}],labels]];
-   Sow[<|"first"->First[first],"second"->First[second],"parameter"->label,
-     "tex"->SimplestEquation`Private`semAtomTeX[expr,Global`$$NoTarget$$,Global`$$NoVar$$,"y",<|sign->label|>]|>],
+   Sow[Join[<|"first"->First[first],"second"->First[second],"parameter"->label,
+     "symbol"->cleanStr[sign],"formula"->cleanStr[expr]|>,pairedFormulaNotation[expr,sign,label]]],
    {bucket,buckets},{pair,Subsets[bucket,{2}]}]][[2]];
  <|"ok"->True,"pairs"->If[out==={},{},First[out]]|>
 ];
@@ -455,12 +488,15 @@ dispatch[req_] := Catch[Module[{action, zSym, wExpr, orig, auxSpec, auxAssoc, an
           If[score[row]<originalSize,row,Null]
         ];
         displayParts[parts_]:=Map[Function[item,
-          <|"key"->cleanStr[item],"tex"->renderCond[item]|>],parts,{2}];
+          <|"key"->cleanStr[item],"canonical"->cleanStr[SimplestEquation`Private`displayClauseKey[item]],
+            "tex"->renderCond[item]|>],parts,{2}];
         protected=SymbolName /@ SimplestEquation`Private`constantSymbols[displayOriginal];
-        presentationView[formula_,parts_,hint_]:=Module[{rules,normalized,conditions},
+        presentationView[formula_,parts_,hint_,constants_]:=Module[{rules,normalized,conditions,valueCoordinate},
           rules=SimplestEquation`Private`presentationCoordinateRules[formula,{parts,hint},protected];
-          {normalized,conditions}={formula,parts}/.rules;
-          <|"symbolic"->True,"formula"->cleanStr[normalized],"tex"->renderExpr[normalized],
+          {normalized,conditions}=({formula,parts}/.rules);
+          {normalized,conditions,valueCoordinate}=SimplestEquation`Private`canonicalPresentation[
+            normalized,conditions,orig["Variable"],protected,constants,Lookup[orig,"Domain",Complexes]];
+          <|"symbolic"->True,"value_coordinate"->valueCoordinate,"formula"->cleanStr[normalized],"tex"->renderExpr[normalized],
             "guard"->cleanStr[And@@Flatten[conditions,1]],
             "compact"->shortForm[normalized,And@@Flatten[conditions,1],hint/.rules],
             "parts"->displayParts[conditions]|>];
@@ -473,13 +509,14 @@ dispatch[req_] := Catch[Module[{action, zSym, wExpr, orig, auxSpec, auxAssoc, an
         "source" -> ToString[Lookup[f, "Source", ""]],
         "method" -> ToString[Lookup[f, "AuxiliaryMethod", ""]],
         "status" -> ToString[Lookup[f, "Status", ""]],
-        "presentation" -> Module[{guard=SimplestEquation`Private`fullGuard[f],view,hint},
+        "presentation" -> Module[{guard=SimplestEquation`Private`fullGuard[f],view,hint,constants},
+          constants=Lookup[f,"IntegrationConstants",{}];
           view=viewFor[f["Formula"],guard];
           hint=Lookup[f,"PresentationRelation",None];
-          Join[presentationView[First[view],Last[view],hint],
+          Join[presentationView[First[view],Last[view],hint,constants],
             <|"projection"->With[{row=projectionFor[view]},
               If[AssociationQ[row],
-                presentationView[row["Formula"],SimplestEquation`Private`displayGuardParts[row["Condition"]],hint],
+                presentationView[row["Formula"],SimplestEquation`Private`displayGuardParts[row["Condition"]],hint,constants],
                 Null]],
             "guard_keys"->timed["guards",SimplestEquation`Private`guardKeys[And@@Flatten[Last[view],1]]],
             "chart"->chartFor[f["Formula"]],

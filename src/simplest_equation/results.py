@@ -57,7 +57,9 @@ class Result:
 
         Symbolic groups expose Wolfram expressions in `formulas`. Each
         entry of `guard_alternatives` is a conjunction of Wolfram conditions.
-        The conjunctions are alternatives for the formulas in that group.
+        If a signed display formula has different guard alternatives for
+        each sign, `parameterized_formula` uses that sign and `variants`
+        gives each original formula with its own conjunctions.
         """
         key = preferred_solution_group_key(self.data)
         return self.data[key] if key else []

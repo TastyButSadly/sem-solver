@@ -193,16 +193,17 @@ factorDisplayEquality[expr_] := Module[{factored},
 
 (* Rename only local ansatz coordinates. The same simultaneous substitution
    is used for the formula, its whole guard and definitions. *)
-presentationCoordinateRules[formula_,parts_,protected_] := Module[
- {local,formulaSlots,otherSlots,reserved,targets,displaced,spare,context},
- local[e_]:=DeleteDuplicates[Cases[e,s_Symbol /;
+presentationLocal[expression_,protected_] := DeleteDuplicates[Cases[expression,s_Symbol /;
    StringMatchQ[SymbolName[s],"semA"~~DigitCharacter..~~RepeatedNull["x"]] &&
    !MemberQ[protected,SymbolName[s]] :> s,{0,Infinity}]];
- formulaSlots=local[formula];
+
+presentationCoordinateRules[formula_,parts_,protected_] := Module[
+ {formulaSlots,otherSlots,reserved,targets,displaced,spare,context},
+ formulaSlots=presentationLocal[formula,protected];
  If[formulaSlots==={},Return[{}]];
  context=Context[Evaluate[First[formulaSlots]]];
  If[!AllTrue[formulaSlots,Context[#]===context&],Return[{}]];
- otherSlots=Complement[local[parts],formulaSlots];
+ otherSlots=Complement[presentationLocal[parts,protected],formulaSlots];
  reserved=Join[protected,SymbolName /@ Select[otherSlots,Context[#]=!=context&]];
  targets=Take[DeleteCases[Table["semA"<>ToString[i],{i,Length[formulaSlots]+Length[reserved]}],
    Alternatives@@reserved],Length[formulaSlots]];
