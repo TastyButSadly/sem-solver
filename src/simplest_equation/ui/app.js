@@ -354,7 +354,8 @@ function branch(f, expanded=false){
  let body='<div class="branch">'+(expanded?"":'<div class="formula">'+math(shown)+copyButton(formula)+'</div>')+
    compactDefinitions(f);
  if(f.sign_parameter)body+=math(f.sign_parameter+" \\in \\{-1,1\\}");
- else if(f.paired)body+='<p class="note">Both signs are allowed. Use signs consistently throughout the formula.</p>';
+ else if(f.correlated_signs)body+='<p class="note">Use the upper signs together or the lower signs together.</p>';
+ else if(f.paired&&!f.upper_sign)body+='<p class="note">Both signs are allowed. Use signs consistently throughout the formula.</p>';
  if(f.common)body+=guardCases(f);
  else for(const [i,c] of (f.alternatives||[]).entries()){
    const [run,id]=c.sources[0],source=response.data.runs[run-1].families.find(x=>x.index===id);

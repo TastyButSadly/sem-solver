@@ -74,7 +74,9 @@ def render_union(data: dict, options: dict) -> None:
             lines.append(_math({"definition_latex": definition}, "definition"))
         if sign := group.get("sign_parameter"):
             lines.append(r"\noindent $" + sign + r"\in\{-1,1\}$\par")
-        elif group.get("paired", len(members) > 1 and "formula" not in group):
+        elif group.get("correlated_signs"):
+            lines.append(r"\noindent Use the upper signs together or the lower signs together.\par")
+        elif "upper_sign" not in group and group.get("paired", len(members) > 1 and "formula" not in group):
             lines.append(r"\noindent Both sign choices are allowed. Use signs consistently.\par")
         if "common" in group:
             for n, sections in enumerate([group["common"], *group["cases"]]):
