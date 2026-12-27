@@ -53,7 +53,12 @@ class Result:
 
     @property
     def solution_groups(self) -> list[dict[str, Any]]:
-        """Compact formulas and joint guards, as used in the web view and report."""
+        """Compact groups shared with the web view and report.
+
+        Symbolic groups expose Wolfram expressions in `formulas`. Each
+        entry of `guard_alternatives` is a conjunction of Wolfram conditions.
+        The conjunctions are alternatives for the formulas in that group.
+        """
         key = preferred_solution_group_key(self.data)
         return self.data[key] if key else []
 

@@ -26,6 +26,9 @@ def _factor_cases(group, cases):
         return [[tex for key, tex in cases[keys].items() if key in selected and key[0] == kind]
                 for kind in (0, 1)]
 
+    group["guard_alternatives"] = [
+        [key for _, key in cases[keys]] for keys in minimal
+    ]
     group["common"] = section(minimal[0], common)
     group["cases"] = [] if len(minimal) == 1 else [
         section(keys, keys - common) for keys in minimal]
@@ -70,6 +73,8 @@ def _reduced_groups(rows, sources, sign_pairs):
     groups = []
     waiting = defaultdict(dict)
     for (formula, status, constants, symbolic), (group, cases, refs, indices) in buckets.items():
+        group["formulas"] = [formula]
+        group["status"] = status
         group["indices"] = list(indices)
         group["sources"] = list(refs.values())
         _factor_cases(group, cases)
@@ -88,6 +93,7 @@ def _reduced_groups(rows, sources, sign_pairs):
         paired = certificate["tex"]
         other["formula_latex"] = paired
         other["paired"] = True
+        other["formulas"].append(formula)
         other.pop("compact", None)
         other["indices"] = sorted(set(other["indices"] + group["indices"]))
         other["sources"] = list({tuple(ref): ref for ref in other["sources"] + group["sources"]}.values())

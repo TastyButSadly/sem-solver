@@ -17,6 +17,7 @@ def test_common_conditions_and_distinct_cases():
     present_cases(data)
     assert group["common"] == [["x=0"], ["a"]]
     assert group["cases"] == [[[], ["b"]], [[], ["c"]]]
+    assert group["guard_alternatives"] == [["x==0", "a", "b"], ["x==0", "a", "c"]]
     rows[2]["display_conditions"] = rows[0]["display_conditions"]
     present_cases(data)
     assert group["common"] == [["x=0"], ["a", "b"]]
@@ -153,6 +154,9 @@ def test_symbolic_sign_certificate_is_only_used_with_identical_guards():
     present_cases(data)
     group, = data["display_groups"]
     assert group["indices"] == [1, 2] and group["sign_parameter"] == r"\epsilon_1"
+    assert group["formulas"] == ["x", "-x"]
+    assert group["guard_alternatives"] == [["x!=0"]]
+    assert group["status"] == "Verified"
     data["runs"][0]["families"][1] = source(2, "-x", "x>0")
     present_cases(data)
     assert len(data["display_groups"]) == 2

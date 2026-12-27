@@ -188,7 +188,12 @@ the conditional formula available for inspection. An established empty
 domain rejects the candidate. The explicit Wolfram option
 `"DomainCertification" -> "Basic"` skips the second stage.
 
-The web view and LaTeX report share the compact groups available through `result.solution_groups`.
+The web view and LaTeX report share the compact groups available through
+`result.solution_groups`. For symbolic groups, `formulas` lists the Wolfram
+expressions represented by the group, including both expressions when a sign
+pair shares one display formula. Each item of `guard_alternatives` is a list of
+conditions that hold together. A group applies when any of those lists holds.
+The `sources` pairs index `result.runs` and the original family records (1-based).
 Each entry refers to the original family indices. Two formulas can share
 one line with paired signs only when the restrictions, including domain
 and reality, match. Verification metadata stays with each source. The Wolfram formatter
