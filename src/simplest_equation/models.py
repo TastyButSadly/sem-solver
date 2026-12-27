@@ -1,9 +1,7 @@
 """Typed requests.
 
-Each request is a dataclass whose fields carry their own documentation. The *same*
-definition drives (a) input validation, (b) the JSON Schema advertised to LLM agents over
-MCP, (c) the command-line options, and (d) the payload sent to Wolfram. Add a field here
-and it appears everywhere.
+Dataclasses validate individual engine requests and supply the base MCP
+schema. The public search API expands flows and relations into requests.
 """
 
 from __future__ import annotations
@@ -16,12 +14,15 @@ from .errors import InvalidRequestError
 from .latex_input import normalize_equation
 from .safety import check_formula
 
+DEFAULT_TIME_LIMIT = 300.0
+STARTUP_MARGIN = 45.0
+
 _TEXT_FIELDS = {"title", "content_path", "latex_mode", "domain", "input_format"}
 _INPUT_FORMATS = ("auto", "wolfram", "latex")
 
 _JSON_TYPES = {str: "string", bool: "boolean", int: "integer", float: "number"}
 
-AUX_PRESETS = ("riccati", "riccati_full", "cubic", "cubic_full", "quartic", "quartic_full", "bernoulli")
+AUX_PRESETS = ("linear", "riccati", "riccati_full", "cubic", "cubic_full", "quartic", "quartic_full", "bernoulli")
 
 
 def _f(default: Any, doc: str, kind: type | None = None, enum: tuple[str, ...] | None = None, required: bool = False):
@@ -58,6 +59,8 @@ class _Request:
                 raise InvalidRequestError(f"Field `{fld.name}` must be one of {list(enum)}, got {value!r}.")
             if kind is str and fld.default is MISSING and not value.strip():
                 raise InvalidRequestError(f"Field `{fld.name}` must not be empty.")
+        if hasattr(self, "time_limit") and (self.time_limit is None or not 0 < self.time_limit < float("inf")):
+            raise InvalidRequestError("time_limit must be a positive finite number of seconds per candidate.")
         # Normalize optional LaTeX equation input into unambiguous Wolfram InputForm,
         # then validate every formula field against the safety filter.
         if hasattr(self, "equation") and hasattr(self, "input_format"):
@@ -113,8 +116,8 @@ class _Request:
     @property
     def timeout(self) -> float:
         """Wall-clock budget for the subprocess (solver budget + start-up margin)."""
-        budget = getattr(self, "time_limit", 25.0) or 25.0
-        return max(60.0, float(budget) + 45.0)
+        budget = getattr(self, "time_limit", DEFAULT_TIME_LIMIT)
+        return max(60.0, float(budget) + STARTUP_MARGIN)
 
 
 @dataclass(kw_only=True)
@@ -151,7 +154,7 @@ class SolveRequest(_EquationFields):
     coefficients: str = _f("", 'Comma-separated unknown coefficients of the ansatz, e.g. "a0, a1, a2" (not needed for "auto").')
     gauge_normalize: bool = _f(False, "Remove redundant shift/scale freedom of full-parameter auxiliary equations.")
     canonical: bool = _f(True, "Merge equivalent families into a canonical presentation.")
-    time_limit: float = _f(25.0, "Wolfram time budget in seconds.", kind=float)
+    time_limit: float = _f(DEFAULT_TIME_LIMIT, "Wolfram seconds per candidate, independent of the number of flows.", kind=float)
     include_logs: bool = _f(False, "Include solver steps and unresolved branches.")
     include_latex: bool = _f(True, "Include publication-ready LaTeX.")
     latex_mode: str = _f("both", "Which LaTeX parts to return.", enum=("content", "wrapper", "standalone", "both"))

@@ -58,10 +58,26 @@ parseUserExpr[str_String] := Module[{res, norm},
   res
 ];
 
+(* Preview notation without evaluating a user expression. *)
+previewTeX[str_String] := Module[{held, tex},
+  If[StringContainsQ[str, "\\!" | "\\("],
+    Return[<|"ok" -> False|>]];
+  Block[{$Context = "SEMUser`", $ContextPath = {"SEMUser`", "System`"}},
+    held = Quiet[ToExpression[normalizePrimes[str], InputForm, HoldComplete]];
+    If[!MatchQ[held, HoldComplete[Except[_CompoundExpression]]], Return[<|"ok" -> False|>]];
+    tex = Quiet[Check[ToString[TeXForm[held /. HoldComplete -> HoldForm]], $Failed]]];
+  If[StringQ[tex], <|"ok" -> True, "latex" -> tex|>, <|"ok" -> False|>]
+];
+
 (* Convert arbitrary Wolfram expression to clean readable string without internal context prefixes. *)
 cleanStr[expr_] := Module[{s = ToString[expr, InputForm]},
   StringReplace[s, {"SEMUser`" -> "", "SimplestEquation`Private`" -> ""}]
 ];
+
+(* Large trees are already reduced. Use Wolfram's built-in TeX emitter
+   instead of repeatedly walking the same subtrees in the display formatter. *)
+structuralTeX[expr_] := Block[{$ContextPath=Join[{"SEMUser`","SimplestEquation`Private`"},$ContextPath]},
+  ToString[TeXForm[expr]]];
 
 (* Reuse SimplestEquation's Kudryashov-style LaTeX formatter (LaTeX.wl) safely. *)
 exprToTeX[expr_] := Module[{s},
@@ -84,12 +100,34 @@ eqToTeX[expr_, target_, var_] := Module[{s},
   If[StringQ[s], StringReplace[s, {"SEMUser`" -> "", "SimplestEquation`Private`" -> ""}], cleanStr[expr]]
 ];
 
+pairPresentationFormulas[strings_List] := Module[{rows,buckets,out,first,second,sign,expr,labels,label},
+ rows=({#,parseUserExpr[#]}& /@ DeleteDuplicates[strings]);
+ buckets=GatherBy[rows,SimplestEquation`Private`presentationSignShape[Last[#]]&];
+ out=Reap[Do[
+   {first,second}=pair;
+   If[LeafCount[{Last[first],Last[second]}]>3000,Continue[]];
+   sign=Unique["presentationSign"];
+   expr=SimplestEquation`Private`presentationSignMerge[Last[first],Last[second],sign];
+   If[expr===$Failed,Continue[]];
+   labels=SimplestEquation`Private`semSymbolTeX /@
+     SimplestEquation`Private`constantSymbols[{Last[first],Last[second]}];
+   label=First[Complement[Table["\\epsilon_{"<>ToString[i]<>"}",{i,Length[labels]+1}],labels]];
+   Sow[<|"first"->First[first],"second"->First[second],"parameter"->label,
+     "tex"->SimplestEquation`Private`semAtomTeX[expr,Global`$$NoTarget$$,Global`$$NoVar$$,"y",<|sign->label|>]|>],
+   {bucket,buckets},{pair,Subsets[bucket,{2}]}]][[2]];
+ <|"ok"->True,"pairs"->If[out==={},{},First[out]]|>
+];
+
 (* Build auxiliary equation Association from preset name or custom Wolfram expression. *)
 buildAuxiliary[req_Association, wExpr_, zSym_] := Module[{auxSpec, eqExpr, kSym, p0, p1, p2, p3, p4, a1, a2, deg},
   auxSpec = Lookup[req, "auxiliary_equation", "riccati"];
   If[!StringQ[auxSpec], Throw[<|"ok" -> False, "error" -> "auxiliary_equation must be a string."|>]];
   Block[{$Context = "SEMUser`", $ContextPath = {"SEMUser`", "System`"}},
     Switch[ToLowerCase[StringTrim[auxSpec]],
+      "linear",
+        kSym = Symbol["SEMUser`semRate"];
+        <|"Equation" -> (D[wExpr,zSym] == kSym wExpr), "Target" -> wExpr,
+          "Preset" -> "linear", "Leading" -> kSym, "Parameters" -> {kSym}|>,
       "riccati",
         kSym = Symbol["SEMUser`K"];
         <|"Equation" -> (D[wExpr, zSym] == kSym - wExpr^2), "Target" -> wExpr, "Preset" -> "riccati", "Parameters" -> {kSym}|>,
@@ -141,8 +179,8 @@ buildOriginal[req_Association, zSym_] := Module[
     maxInt = Lookup[req, "max_integrations", 2];
     waveSub = Lookup[req, "wave_substitution", Automatic];
     reduced = If[waveSub === Automatic || waveSub === Null || waveSub === "",
-      SimplestEquation`ReducePDE[eqExpr, targetExpr, uSym, "Integrate" -> integrate, "MaxIntegrations" -> maxInt, "Domain" -> domExpr],
-      SimplestEquation`ReducePDE[eqExpr, targetExpr, uSym, "WaveSubstitution" -> parseUserExpr[waveSub], "Integrate" -> integrate, "MaxIntegrations" -> maxInt, "Domain" -> domExpr]];
+      SimplestEquation`ReducePDE[eqExpr, targetExpr, uSym, "Integrate" -> integrate, "MaxIntegrations" -> maxInt, "Domain" -> domExpr, "Assumptions" -> assumpExpr],
+      SimplestEquation`ReducePDE[eqExpr, targetExpr, uSym, "WaveSubstitution" -> parseUserExpr[waveSub], "Integrate" -> integrate, "MaxIntegrations" -> maxInt, "Domain" -> domExpr, "Assumptions" -> assumpExpr]];
     If[FailureQ[reduced],
       Throw[<|"ok" -> False, "error" -> "ReducePDE failed: " <> cleanStr[reduced]|>]];
     <|"Residual" -> reduced["Residual"], "Target" -> reduced["Target"], "Variable" -> reduced["Variable"],
@@ -157,22 +195,92 @@ buildOriginal[req_Association, zSym_] := Module[
   ]
 ];
 
+(* Automatic presets must not constrain an identically named ODE parameter.
+   An explicit custom flow may intentionally share parameters. *)
+independentPreset[aux_, orig_] := Module[{overlap, rules},
+  overlap = Select[Lookup[aux, "Parameters", {}], !FreeQ[orig, #] &];
+  If[overlap === {}, Return[aux]];
+  rules = MapIndexed[Function[{param,id},With[{n=First[id]},
+    param -> NestWhile[Function[x,Symbol["SEMUser`"<>SymbolName[x]<>"x"]],
+      Symbol["SEMUser`semAux"<>ToString[n]],!FreeQ[orig,#]&]]],overlap];
+  Join[aux, KeyTake[aux, {"Equation", "Leading", "Parameters"}] /. rules]
+];
+
+readingView[orig_,aux_,plan_] := Module[{rows},
+ rows=Quiet[TimeConstrained[SimplestEquation`Private`readingProfiles[orig,aux,plan],10,{}]];
+ If[!ListQ[rows],Return[{}]];
+ Map[Function[row,<|"kind"->row["Kind"],"formulas"->(exprToTeX /@ row["Values"]),
+   "expressions"->(cleanStr /@ row["Values"]),"conditions"->condToTeX[row["Guard"]],
+   "domain"->condToTeX[row["Domain"]]|>],rows]
+];
+
+(* The reduction certificate may contain rational coefficients.
+   Clear denominators explicitly before sending guards to CreateProblem. *)
+polynomialReductionGuard[guard_] := And@@Map[Function[clause,
+ If[MatchQ[clause,_Equal|_Unequal] && Length[clause]===2,
+   With[{f=Together[Subtract@@(List@@clause)]},
+     Denominator[f]!=0 && Head[clause][Numerator[f],0]],clause]],
+ SimplestEquation`Private`guardAtoms[guard]];
+
+automaticLogCandidates[orig_,w_] := Module[{rows,z=orig["Variable"]},
+ rows=SimplestEquation`LogDerivativeReduction[
+   Lookup[orig,"Residual",Lookup[orig,"Equation"]],orig["Target"],z,w];
+ If[!ListQ[rows],Return[{}]];
+ Map[Function[row,Module[{condition,candidate,scope,eq=row["Auxiliary"]},
+   condition=polynomialReductionGuard[row["Condition"]];
+   candidate=eq;
+   scope="full";
+   If[SimplestEquation`Private`autonomyOf[{candidate},z,{Head[w]}]=!="Autonomous",
+     candidate=eq/.(row["LevelConstant"]->0);
+     scope=If[SimplestEquation`Private`autonomyOf[{candidate},z,{Head[w]}]==="Autonomous",
+       "zero_level","unresolved"]];
+   <|"condition"->cleanStr[condition],"auxiliary"->cleanStr[eq],
+     "candidate"->If[scope==="unresolved",Null,cleanStr[candidate]],
+     "relation"->cleanStr[row["Relation"]],"scope"->scope|>]],
+   rows]
+];
+
 (* Main dispatcher wrapped in Catch. *)
-result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatzSpec, relAssoc,
+dispatch[req_] := Catch[Module[{action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatzSpec, relAssoc,
     coeffStr, coeffList, leadGuard, problem, gn, gnUsed = False, timeLimit, includeLogs, includeLaTeX,
-    sol, fams, formattedFams, bal, autoList, texBody = "", texDoc = "", ver, candStr, condStr, candExpr, condExpr,
-    out, mode, titleStr, meta},
-  req = Import[reqPath, "RawJSON"];
+    sol, fams, formattedFams, solveSeconds, formatStarted, formattingTimes, bal, autoList, texBody = "", texDoc = "", ver, candStr, condStr, candExpr, condExpr,
+    out, plotResult, logCandidates, mode, titleStr, meta, planIndex, planRow},
+
   If[!AssociationQ[req], Throw[<|"ok" -> False, "error" -> "Invalid JSON request."|>]];
   action = Lookup[req, "action", "solve"];
+  If[action === "preview", Return[previewTeX[Lookup[req, "equation", ""]]]];
+  If[action === "presentation_sign_pairs", Return[pairPresentationFormulas[Lookup[req,"formulas",{}]]]];
   zSym = parseUserExpr[Lookup[req, "variable", "z"]];
   wExpr = parseUserExpr[Lookup[req, "auxiliary_target", "q[z]"]];
-  timeLimit = Lookup[req, "time_limit", 25];
-  If[!NumericQ[timeLimit] || timeLimit <= 0, timeLimit = 25];
+  timeLimit = Lookup[req, "time_limit", "TimeLimit" /. Options[SimplestEquation`SolveProblem]];
+  If[!NumericQ[timeLimit] || timeLimit <= 0,
+    Throw[<|"ok"->False,"error"->"time_limit must be positive."|>]];
   includeLogs = TrueQ[Lookup[req, "include_logs", False]];
   includeLaTeX = TrueQ[Lookup[req, "include_latex", True]];
 
   Switch[action,
+    "plot_sample",
+      (* The Riccati preset uses its own K, distinct from System`K. *)
+      Symbol["SEMUser`K"];
+      plotResult = None;
+      Do[
+        plotResult=SimplestEquation`Private`plotSample[
+          parseUserExpr[row["formula"]],
+          And@@(parseUserExpr /@ Lookup[row,{"conditions","domain_condition","reality_condition"},"True"]),
+          zSym,If[Lookup[req,"domain","complexes"]==="reals",Reals,Complexes],exprToTeX];
+        If[AssociationQ[plotResult],Break[]],
+        {row,Lookup[req,"sources",{}]}];
+      <|"ok"->True,"sample"->Replace[plotResult,None->Null]|>,
+
+    "log_derivative_reduction",
+      orig = buildOriginal[req,zSym];
+      autoList = SimplestEquation`LogDerivativeReduction[
+        Lookup[orig,"Residual",Lookup[orig,"Equation"]],orig["Target"],orig["Variable"],wExpr];
+      If[FailureQ[autoList],Throw[<|"ok"->False,"error"->cleanStr[autoList]|>]];
+      <|"ok"->True,"reductions"->Map[Function[row,Map[cleanStr,
+        Append[row,"Condition"->(Lookup[orig,"Assumptions",True] && row["Condition"])]]],
+        Select[autoList,!SameQ[Lookup[orig,"Assumptions",True] && #["Condition"],False]&]]|>,
+
     "pole_balance",
       orig = buildOriginal[req, zSym];
       bal = SimplestEquation`PoleBalance[
@@ -188,12 +296,16 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
         "integration_count" -> Lookup[orig, "IntegrationCount", 0],
         "pole_balance" -> Map[Function[b, <|
           "order" -> Lookup[b, "Order", Null],
+          "leading_latex" -> With[{eq=b["LeadingEquation"] /. b["Amplitude"] -> Global`A},
+            If[Head[eq]===Equal,exprToTeX[First[eq]]<>" = "<>exprToTeX[Last[eq]],exprToTeX[eq]]],
           "leading_equation" -> cleanStr[Lookup[b, "LeadingEquation", Null]],
           "fuchs_indices" -> cleanStr[Lookup[b, "FuchsIndices", Null]]
         |>], If[ListQ[bal], bal, {}]],
         "suggested_ansatzes" -> If[ListQ[autoList],
           Map[Function[a, <|
             "pole_order" -> Lookup[a, "PoleOrder", Null],
+            "relation_latex" -> With[{cs=Lookup[a,"Coefficients",{}]},
+              exprToTeX[a["Relation"] /. MapIndexed[(#1 -> Symbol["Global`semA"<>ToString[First[#2]-1]])&,cs]]],
             "relation" -> cleanStr[Lookup[a, "Relation", Null]],
             "coefficients" -> (cleanStr /@ Lookup[a, "Coefficients", {}])
           |>], autoList], {}]
@@ -209,7 +321,7 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
           parseUserExpr /@ StringTrim[StringSplit[coeffStr, ","]], {}]];
       relAssoc = <|"Relation" -> parseUserExpr[ansatzSpec], "Coefficients" -> coeffList|>;
       problem = SimplestEquation`CreateProblem[
-        KeyTake[orig, {"Equation", "Residual", "Target", "Variable", "Assumptions", "Domain"}],
+        KeyTake[orig, {"Equation", "Residual", "Target", "Variable", "Assumptions", "Domain","InputDenominators"}],
         KeyTake[auxAssoc, {"Equation", "Target"}],
         relAssoc];
       If[FailureQ[problem], Throw[<|"ok" -> False, "error" -> cleanStr[problem]|>]];
@@ -233,14 +345,36 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
         "residual_reason" -> ToString[Lookup[ver, "Reason", ""]]
       |>,
 
-    "solve" | "export_latex",
+    "solve" | "export_latex" | "scan_plan",
       orig = buildOriginal[req, zSym];
+      displayOriginal = orig;
+      logCandidates = If[action==="scan_plan" && TrueQ[Lookup[req,"detect_log_derivative",False]],
+        automaticLogCandidates[orig,wExpr],{}];
+      energyModel = SimplestEquation`Private`conservativePotential[orig];
       auxAssoc = buildAuxiliary[req, wExpr, orig["Variable"]];
+      If[action === "scan_plan" || KeyExistsQ[req,"plan_index"],
+        auxAssoc = independentPreset[auxAssoc, orig]];
       If[KeyExistsQ[auxAssoc, "Leading"],
         leadGuard = (auxAssoc["Leading"] != 0);
         orig["Assumptions"] = Simplify[orig["Assumptions"] && leadGuard]];
+      planIndex = Lookup[req,"plan_index",None];
+      If[action === "scan_plan" || planIndex =!= None,
+        autoList = SimplestEquation`AnsatzPlan[orig,auxAssoc];
+        If[!ListQ[autoList],
+          Throw[<|"ok"->False,"error"->("Unsupported search: " <> cleanStr[autoList] <> ". Supply an explicit relation.")|>]];
+        If[action === "scan_plan" && autoList === {},
+          Throw[<|"ok"->True,"plans"->{},"status"->"NoBasis","reason"->"No compatible basis for this flow.","log_reductions"->logCandidates|>]];
+        If[action === "scan_plan",
+          Throw[<|"ok"->True,"reading"->readingView[orig,auxAssoc,autoList],"log_reductions"->logCandidates,"plans"->Map[Function[row,<|
+            "basis"->cleanStr[row["Monomials"]],"guard"->cleanStr[row["Guard"]],
+            "orders"->row["Orders"]|>],autoList]|>]];
+        If[!IntegerQ[planIndex] || !Between[planIndex,{1,Length[autoList]}],
+          Throw[<|"ok"->False,"error"->"Invalid plan index"|>]];
+        planRow = autoList[[planIndex]]];
       ansatzSpec = Lookup[req, "ansatz", "auto"];
       Which[
+        planIndex =!= None,
+          relAssoc = planRow,
         ansatzSpec === "auto" || ansatzSpec === Null || ansatzSpec === "",
           autoList = Quiet[SimplestEquation`AutoAnsatz[orig, KeyTake[auxAssoc, {"Equation", "Target"}]]];
           If[!ListQ[autoList] || autoList === {},
@@ -253,8 +387,8 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
               parseUserExpr /@ StringTrim[StringSplit[coeffStr, ","]], {}]];
           relAssoc = <|"Relation" -> parseUserExpr[ansatzSpec], "Coefficients" -> coeffList|>
       ];
-      problem = SimplestEquation`CreateProblem[
-        KeyTake[orig, {"Equation", "Residual", "Target", "Variable", "Assumptions", "Domain"}],
+      problem = SimplestEquation`PlannedProblem[
+        KeyTake[orig, {"Equation", "Residual", "Target", "Variable", "Assumptions", "Domain","InputDenominators"}],
         KeyTake[auxAssoc, {"Equation", "Target"}],
         relAssoc];
       If[FailureQ[problem], Throw[<|"ok" -> False, "error" -> "CreateProblem failed: " <> cleanStr[problem]|>]];
@@ -263,24 +397,103 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
         gn = SimplestEquation`GaugeNormalizeProblem[problem];
         If[TrueQ[gn["Normalized"]],
           problem = gn["Problem"]; gnUsed = True]];
-      sol = SimplestEquation`SolveProblem[problem, "TimeLimit" -> timeLimit];
+      {solveSeconds,sol} = AbsoluteTiming[SimplestEquation`SolveProblem[problem,"TimeLimit"->timeLimit]];
+      formatStarted=AbsoluteTime[];
+
       If[FailureQ[sol], Throw[<|"ok" -> False, "error" -> "SolveProblem failed: " <> cleanStr[sol]|>]];
-      fams = SimplestEquation`SolutionFamilies[sol, "Canonical" -> TrueQ[Lookup[req, "canonical", True]]];
-      formattedFams = MapIndexed[Function[{f, idx}, <|
+      fams = If[TrueQ[Lookup[req,"batch",False]], SimplestEquation`BatchFamilies[sol,"Canonical"->TrueQ[Lookup[req,"canonical",True]]],
+        SimplestEquation`SolutionFamilies[sol, "Canonical" -> TrueQ[Lookup[req, "canonical", True]]]];
+      fams=Map[Function[f,Append[f,"Conditions"->SimplestEquation`Private`sourceGuard[f]]],fams];
+      formattingTimes = <||>;
+      formattedFams = Module[{renderExpr,renderCond,displayParts,chartFor,energyFor,viewFor,projectionFor,timed,shortForm,buildShort,presentationView,protected},
+        SetAttributes[timed,HoldRest];
+        timed[label_,expr_]:=Module[{seconds,result},
+          {seconds,result}=AbsoluteTiming[expr];
+          AssociateTo[formattingTimes,label->(Lookup[formattingTimes,label,0]+seconds)];
+          result];
+        (* Equal expressions and conditions recur across verification branches. *)
+        renderExpr[expr_]:=renderExpr[expr]=timed["latex",If[LeafCount[expr]>240,structuralTeX[expr],exprToTeX[expr]]];
+        renderCond[expr_]:=renderCond[expr]=timed["latex",If[LeafCount[expr]>240,structuralTeX[expr],condToTeX[expr]]];
+        viewFor[formula_,guard_]:=viewFor[formula,guard]=
+          timed["compact",SimplestEquation`Private`compactDisplay[formula,guard,orig["Variable"]]];
+        projectionFor[view_]:=projectionFor[view]=
+          timed["projection",SimplestEquation`Private`projectedSolution[displayOriginal,view]];
+        chartFor[formula_]:=chartFor[formula]=timed["chart",Quiet[TimeConstrained[
+          SimplestEquation`Private`generatorChart[formula,orig["Variable"],ToString[#,InputForm]&],5,Null]]];
+        energyFor[formula_,definitions_]:=energyFor[formula,definitions]=
+          If[energyModel===None,Null,timed["energy",Quiet[TimeConstrained[
+            Replace[SimplestEquation`Private`energyCertificate[
+              energyModel,{formula,{definitions,{}}},orig["Variable"]],None->Null],5,Null]]]];
+        shortForm[formula_,guard_,hint_]:=buildShort[formula,Sort[DeleteDuplicates[
+          SymbolName /@ SimplestEquation`Private`constantSymbols[{displayOriginal,formula,guard,hint}]]],hint];
+        buildShort[formula_,names_,hint_]:=buildShort[formula,names,hint]=Module[
+          {row,candidates,score,originalSize,encoding},
+          If[!FreeQ[formula,_Root],
+            row=SimplestEquation`Private`rootNotationTeX[formula,names];
+            If[AssociationQ[row],Return[row]]];
+          score[x_]:=StringLength[x["formula_latex"]]+Total[StringLength/@x["definitions_latex"]];
+          encoding[item_]:=Module[{rules=item["Definitions"],aliases,format},
+            aliases=AssociationThread[First/@rules,
+              Table["F_{"<>ToString[i]<>"}",{i,
+                Take[Select[Range[Length[names]+Length[rules]+1],
+                  !MemberQ[names,"F"<>ToString[#]] && !MemberQ[names,"F_"<>ToString[#]]&],Length[rules]]}]];
+            format[value_]:=SimplestEquation`Private`semAtomTeX[value,
+              Global`$$NoTarget$$,Global`$$NoVar$$,"y",aliases];
+            <|"formula_latex"->format[item["Formula"]],
+              "definitions_latex"->(format[First[#]]<>" = "<>format[Last[#]]& /@ rules)|>];
+          candidates={SimplestEquation`Private`compactDefinitions[formula,names]};
+          If[MatchQ[hint,{_,{_Rule..}}],
+            With[{expanded=First[hint]/.Last[hint]},
+              If[formula===expanded || (LeafCount[{formula,expanded}]<=1000 &&
+                   TrueQ[Quiet[Cancel[formula-expanded]===0]]),
+                AppendTo[candidates,<|"Formula"->First[hint],
+                  "Definitions"->Select[Last[hint],!FreeQ[First[hint],First[#]]&]|>]]]];
+
+          candidates=encoding /@ Cases[candidates,_Association];
+          If[candidates==={},Return[Null]];
+          row=First[MinimalBy[candidates,score]];originalSize=StringLength[renderExpr[formula]];
+          If[score[row]<originalSize,row,Null]
+        ];
+        displayParts[parts_]:=Map[Function[item,
+          <|"key"->cleanStr[item],"tex"->renderCond[item]|>],parts,{2}];
+        protected=SymbolName /@ SimplestEquation`Private`constantSymbols[displayOriginal];
+        presentationView[formula_,parts_,hint_]:=Module[{rules,normalized,conditions},
+          rules=SimplestEquation`Private`presentationCoordinateRules[formula,{parts,hint},protected];
+          {normalized,conditions}={formula,parts}/.rules;
+          <|"symbolic"->True,"formula"->cleanStr[normalized],"tex"->renderExpr[normalized],
+            "guard"->cleanStr[And@@Flatten[conditions,1]],
+            "compact"->shortForm[normalized,And@@Flatten[conditions,1],hint/.rules],
+            "parts"->displayParts[conditions]|>];
+        Block[{SimplestEquation`Private`$semStructuralTeX=True,SimplestEquation`Private`semAtomCache},
+          SimplestEquation`Private`semAtomCache[args___]:=
+            SimplestEquation`Private`semAtomCache[args]=SimplestEquation`Private`semAtomRender[args];
+          MapIndexed[Function[{f, idx}, <|
         "index" -> First[idx],
+        "inverse_constant_rules" -> cleanStr[Lookup[f,"InverseConstantRules",{}]],
         "source" -> ToString[Lookup[f, "Source", ""]],
         "method" -> ToString[Lookup[f, "AuxiliaryMethod", ""]],
         "status" -> ToString[Lookup[f, "Status", ""]],
+        "presentation" -> Module[{guard=SimplestEquation`Private`fullGuard[f],view,hint},
+          view=viewFor[f["Formula"],guard];
+          hint=Lookup[f,"PresentationRelation",None];
+          Join[presentationView[First[view],Last[view],hint],
+            <|"projection"->With[{row=projectionFor[view]},
+              If[AssociationQ[row],
+                presentationView[row["Formula"],SimplestEquation`Private`displayGuardParts[row["Condition"]],hint],
+                Null]],
+            "guard_keys"->timed["guards",SimplestEquation`Private`guardKeys[And@@Flatten[Last[view],1]]],
+            "chart"->chartFor[f["Formula"]],
+            "energy"->energyFor[First[view],First[Last[view]]]|>]],
         "formula" -> cleanStr[Lookup[f, "Formula", Null]],
-        "formula_latex" -> exprToTeX[Lookup[f, "Formula", Null]],
+        "formula_latex" -> renderExpr[Lookup[f, "Formula", Null]],
         "conditions" -> cleanStr[Lookup[f, "Conditions", True]],
-        "conditions_latex" -> condToTeX[Lookup[f, "Conditions", True]],
+        "conditions_latex" -> renderCond[Lookup[f, "Conditions", True]],
         "domain_condition" -> cleanStr[Lookup[f, "DomainCondition", True]],
-        "domain_condition_latex" -> condToTeX[Lookup[f, "DomainCondition", True]],
+        "domain_condition_latex" -> renderCond[Lookup[f, "DomainCondition", True]],
         "reality_condition" -> cleanStr[Lookup[f, "RealityCondition", True]],
-        "reality_condition_latex" -> condToTeX[Lookup[f, "RealityCondition", True]],
+        "reality_condition_latex" -> renderCond[Lookup[f, "RealityCondition", True]],
         "integration_constants" -> (cleanStr /@ Lookup[f, "IntegrationConstants", {}])
-      |>], fams];
+      |>], fams]]];
       titleStr = Lookup[req, "title", "Simplest Equation Method Solution"];
       meta = <|"Title" -> titleStr|>;
       If[KeyExistsQ[orig, "OriginalPDE"],
@@ -288,7 +501,7 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
         meta["PDETarget"] = orig["PDETarget"];
         meta["PDEVariables"] = orig["PDEVariables"];
         meta["WaveSubstitution"] = orig["WaveSubstitution"]];
-      If[includeLaTeX || action === "export_latex",
+      If[!TrueQ[Lookup[req,"batch",False]] && (includeLaTeX || action === "export_latex"),
         texBody = Check[SimplestEquation`ToLaTeXContent[sol, "Metadata" -> meta, "Canonical" -> TrueQ[Lookup[req, "canonical", True]]], ""];
         If[!StringQ[texBody], texBody = "% LaTeX export failed: " <> cleanStr[texBody]];
         texDoc = SimplestEquation`ToLaTeXWrapper[texBody, "Title" -> titleStr, "Inline" -> True]];
@@ -297,6 +510,9 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
         "action" -> action,
         "status" -> ToString[Lookup[sol, "Status", "Unknown"]],
         "coverage" -> ToString[Lookup[Lookup[sol, "Reconstruction", <||>], "Coverage", "Unknown"]],
+        "variable" -> exprToTeX[orig["Variable"]],
+        "quartic_parameters" -> Replace[SimplestEquation`Private`quarticParameters[energyModel],
+          {{aa_,bb_}:>(exprToTeX /@ {aa,bb}),None->Null}],
         "reduced_ode" -> cleanStr[problem["Original"]],
         "reduced_ode_latex" -> eqToTeX[problem["Original"], problem["Target"], problem["Variable"]],
         "auxiliary_equation" -> cleanStr[problem["Auxiliary"]],
@@ -304,6 +520,14 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
         "auxiliary_preset" -> auxAssoc["Preset"],
         "ansatz" -> cleanStr[problem["Relation"]],
         "ansatz_latex" -> exprToTeX[problem["Relation"]],
+        "original_pde_latex" -> If[KeyExistsQ[orig, "OriginalPDE"],
+          SimplestEquation`FormatEquationLaTeX[orig["OriginalPDE"], orig["PDETarget"],
+            First[orig["PDEVariables"]], "PDEVariables" -> orig["PDEVariables"]], Null],
+        "wave_profile_latex" -> If[KeyExistsQ[orig, "PDETarget"],
+          exprToTeX[orig["PDETarget"]] <> " = " <>
+            exprToTeX[orig["Target"] /. (orig["Variable"] -> Last[parseUserExpr[orig["WaveSubstitution"]]])], Null],
+        "wave_substitution_latex" -> If[KeyExistsQ[orig, "WaveSubstitution"],
+          exprToTeX[parseUserExpr[orig["WaveSubstitution"]]], Null],
         "wave_substitution" -> Lookup[orig, "WaveSubstitution", Null],
         "integration_count" -> Lookup[orig, "IntegrationCount", 0],
         "gauge_normalized" -> gnUsed,
@@ -314,10 +538,16 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
           "forward_map" -> cleanStr[gn["ForwardMap"]]
         |>, Null],
         "family_count" -> Length[formattedFams],
+        "solve_seconds" -> solveSeconds,
+        "verification_work" -> Lookup[sol,"VerificationWork",<||>],
+        "format_seconds" -> N[AbsoluteTime[]-formatStarted],
+        "format_timings" -> formattingTimes,
         "families" -> formattedFams,
-        "unresolved_count" -> Length[Lookup[sol, "Unresolved", {}]]
+        "unresolved_count" -> Length[Lookup[sol, "Unresolved", {}]],
+        "unresolved_reasons" -> (KeyTake[#, {"Operation", "Reason", "Stage"}] & /@
+          Cases[Lookup[sol, "Unresolved", {}], _Association])
       |>;
-      If[includeLaTeX || action === "export_latex",
+      If[!TrueQ[Lookup[req,"batch",False]] && (includeLaTeX || action === "export_latex"),
         mode = ToLowerCase[ToString[Lookup[req, "latex_mode", "both"]]];
         If[MemberQ[{"content", "both"}, mode], out["latex_content"] = texBody];
         If[MemberQ[{"wrapper", "standalone", "both"}, mode], out["latex_document"] = texDoc];
@@ -333,5 +563,25 @@ result = Catch[Module[{req, action, zSym, wExpr, orig, auxSpec, auxAssoc, ansatz
   ]
 ]];
 
-writeJSON[result];
-Exit[If[TrueQ[Lookup[result, "ok", False]], 0, 1]];
+(* One private directory per search. Only complete JSON files cross the boundary. *)
+processRequest[] := Module[{input=Import[reqPath,"RawJSON"], answer},
+ answer=TimeConstrained[dispatch[input], Lookup[input,"worker_seconds",Infinity],
+   <|"ok"->False,"error"->"Candidate exceeded the process budget","exception"->"EngineTimeoutError"|>];
+ If[!AssociationQ[answer],answer=<|"ok"->False,"error"->"Invalid kernel result"|>];
+ writeJSON[Append[answer,"kernel_version"->$Version]];
+ TrueQ[answer["ok"]]
+];
+If[MemberQ[args,"worker"],
+ Module[{root=DirectoryName[reqPath], idle, serial=0, ready},
+   While[True,
+     serial++;
+     reqPath=FileNameJoin[{root,ToString[serial]<>".in"}];
+     ready=FileNameJoin[{root,ToString[serial]<>".out"}];
+     idle=AbsoluteTime[]+120;
+     While[!FileExistsQ[reqPath],
+       If[!DirectoryQ[root] || FileExistsQ[FileNameJoin[{root,"stop"}]] || AbsoluteTime[]>idle,Exit[0]];
+       Pause[0.04]];
+     processRequest[];
+     If[!DirectoryQ[root],Exit[0]];
+     RenameFile[respPath,ready]]],
+ Exit[If[processRequest[],0,1]]];

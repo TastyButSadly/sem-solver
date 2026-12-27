@@ -36,6 +36,8 @@ class FakeEngine:
         self.calls.append((action, payload, timeout))
         if self._response is not None:
             return self._response
+        if action == "scan_plan":
+            return {"ok": True, "plans": [{"basis": "{1,q[z]}"}]}
         if action == "pole_balance":
             return {
                 "ok": True,
@@ -146,7 +148,7 @@ def test_solver_facade_and_result() -> None:
     ver = solver.verify("u''[z] - 2*u[z]^3 + 2*u[z] == 0", "a0 + a1*q[z]", "a0, a1", "Tanh[z]")
     assert ver.ok and "Verified" in ver.to_text()
 
-    assert [c[0] for c in engine.calls] == ["solve", "pole_balance", "verify_solution"]
+    assert [c[0] for c in engine.calls] == ["scan_plan", "solve", "pole_balance", "verify_solution"]
 
 
 def test_mcp_server_protocol() -> None:
@@ -277,5 +279,5 @@ def test_solver_scan() -> None:
     summary = solver.scan("u''[z] - 2*u[z]^3 + 2*u[z] == 0", auxiliaries=("riccati", "cubic"))
     assert len(summary.entries) == 2
     assert "riccati" in summary.to_text() and "cubic" in summary.to_text()
-    assert "| `riccati` |" in summary._repr_markdown_()
-    assert [c[1]["auxiliary_equation"] for c in engine.calls] == ["riccati", "cubic"]
+    assert "| `riccati {1,q[z]}` |" in summary._repr_markdown_()
+    assert [c[1]["auxiliary_equation"] for c in engine.calls] == ["riccati", "riccati", "cubic", "cubic"]

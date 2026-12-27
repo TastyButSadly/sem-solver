@@ -1,9 +1,8 @@
 """Running the Wolfram bridge as a subprocess.
 
 The Python side never evaluates Wolfram code itself. It writes a JSON request, starts
-``wolframscript`` on ``sem_bridge.wls`` and reads a JSON response. This keeps the two
-languages decoupled, needs no extra Python dependencies, and means a crash inside the
-kernel can never take the Python process (or an LLM agent session) down.
+``wolframscript`` on ``sem_bridge.wls`` and reads a JSON response. Single requests use one subprocess. Batch searches reuse one
+SearchWorker with a private exchange directory and one budget per request.
 """
 
 from __future__ import annotations
@@ -18,6 +17,7 @@ from typing import Any, Protocol
 
 from . import locator
 from .errors import BridgeError, EngineNotFoundError, EngineTimeoutError
+from .models import DEFAULT_TIME_LIMIT, STARTUP_MARGIN
 
 
 class Engine(Protocol):
@@ -79,7 +79,7 @@ class WolframEngine:
                 env.setdefault("WOLFRAM_LOCALBASE", str(Path(appdata) / "Wolfram" / "Objects"))
         return env
 
-    def run(self, action: str, payload: dict[str, Any], timeout: float = 90.0) -> dict[str, Any]:
+    def run(self, action: str, payload: dict[str, Any], timeout: float = DEFAULT_TIME_LIMIT + STARTUP_MARGIN) -> dict[str, Any]:
         request = dict(payload)
         request["action"] = action
         install = self.installation
@@ -103,7 +103,7 @@ class WolframEngine:
             except subprocess.TimeoutExpired as exc:
                 raise EngineTimeoutError(
                     f"The Wolfram computation did not finish within {timeout:.0f} s.",
-                    hint="Increase `time_limit`, simplify the equation, or fix some parameters to numbers.",
+                    hint="Increase `time_limit` or retry the affected flow separately with include_logs=True.",
                 ) from exc
             except OSError as exc:
                 raise EngineNotFoundError(f"Could not start wolframscript: {exc}") from exc

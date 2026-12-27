@@ -59,13 +59,17 @@ class TextFormatter:
             return "\n".join(lines)
 
         lines.append(f"Equation:   {d.get('reduced_ode', '')}")
-        lines.append(f"Auxiliary:  {d.get('auxiliary_equation', '')}")
-        lines.append(f"Ansatz:     {d.get('ansatz', '')}")
+        if result.runs:
+            lines.append(f"Search: {len(result.runs)} attempts, {len(result.failures)} failed")
+            lines.extend(f"  Failed: {error}" for error in result.failures)
+        else:
+            lines.append(f"Auxiliary:  {d.get('auxiliary_equation', '')}")
+            lines.append(f"Ansatz:     {d.get('ansatz', '')}")
         lines.append(
             f"Status: {result.status}   coverage: {d.get('coverage', '')}   "
             f"unresolved: {d.get('unresolved_count', 0)}"
         )
-        lines.append("(Completeness holds only within the chosen ansatz and auxiliary equation.)")
+        lines.append("Search covers only the attempted bases. Completeness is not guaranteed.")
         fams = result.families
         lines.append(f"{len(fams)} solution family(ies):")
         for fam in fams:
@@ -75,6 +79,8 @@ class TextFormatter:
                 lines.append(f"      when: {fam.conditions}")
             if fam.domain_condition not in ("True", ""):
                 lines.append(f"      domain: {fam.domain_condition}")
+            if fam.reality_condition not in ("True", ""):
+                lines.append(f"      reality: {fam.reality_condition}")
             if fam.integration_constants:
                 lines.append(f"      free constants: {', '.join(fam.integration_constants)}")
                 if any(c in ("z0", "C[1]") for c in fam.integration_constants):
@@ -113,6 +119,9 @@ class MarkdownFormatter:
             lines.append(f"**Equation:**\n$$\n{d['reduced_ode_latex']}\n$$")
         else:
             lines.append(f"**Equation:** `{d.get('reduced_ode', '')}`")
+        if result.runs:
+            lines.append(f"**Search:** {len(result.runs)} attempts, {len(result.failures)} failed")
+            lines.extend(f"- Failed: `{error}`" for error in result.failures)
         if d.get("auxiliary_equation_latex"):
             lines.append(f"**Auxiliary equation:** ${d['auxiliary_equation_latex']}$")
         if d.get("ansatz_latex"):
@@ -120,7 +129,7 @@ class MarkdownFormatter:
         lines.append(
             f"\n**Status:** `{result.status}` · **Coverage:** `{d.get('coverage', '')}` · "
             f"**Unresolved:** `{d.get('unresolved_count', 0)}`  \n"
-            f"*Note: completeness holds only inside the chosen ansatz and auxiliary equation.*\n"
+            f"*Note: only the attempted bases were searched. Completeness is not guaranteed.*\n"
         )
         for fam in result.families:
             f_tex = fam.formula_latex or fam.formula
@@ -134,6 +143,8 @@ class MarkdownFormatter:
                 lines.append(f"- **Domain:** ${fam.domain_condition_latex}$")
             elif fam.domain_condition not in ("True", ""):
                 lines.append(f"- **Domain:** `{fam.domain_condition}`")
+            if fam.reality_condition not in ("True", ""):
+                lines.append(f"- **Reality:** `{fam.reality_condition}`")
             if fam.integration_constants:
                 lines.append(f"- **Free constants:** `{', '.join(fam.integration_constants)}`")
             lines.append("")

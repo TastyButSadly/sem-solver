@@ -62,6 +62,18 @@ def run_checks(deep: bool = True) -> list[Check]:
     return checks
 
 
+def environment_report(checks: list[Check]) -> dict:
+    from .models import DEFAULT_TIME_LIMIT, STARTUP_MARGIN
+    from .version import __version__
+
+    return {
+        "version": __version__, "python": sys.version.split()[0], "platform": sys.platform,
+        "time_limit": DEFAULT_TIME_LIMIT, "process_margin": STARTUP_MARGIN,
+        "kernel_version": next((c.detail for c in checks if c.ok and c.name.startswith("Kernel starts")), None),
+        "checks": [vars(check) for check in checks],
+    }
+
+
 def format_report(checks: list[Check]) -> str:
     lines = []
     for c in checks:

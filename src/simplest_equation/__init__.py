@@ -32,9 +32,11 @@ from .models import (
 )
 from .results import Family, Result, ScanSummary
 from .solver import Solver
+from .version import __version__
 
 __all__ = [
     "Solver",
+    "__version__",
     "Result",
     "Family",
     "ScanSummary",

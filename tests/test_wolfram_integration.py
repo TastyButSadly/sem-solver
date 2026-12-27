@@ -100,3 +100,25 @@ def test_real_solve_sto_log_derivative() -> None:
         time_limit=20,
     )
     assert res.ok, res.error
+
+
+def test_real_automatic_solve_no_poles():
+    _require_wolfram()
+    result = Solver().solve("u'[z] == a*u[z]", include_latex=False)
+    assert result.ok, result.error
+    assert not result.failures
+    assert any(run["flow"] == "linear" and run["plan"]["orders"] for run in result.runs)
+    assert any("z" in family.formula for family in result.families)
+    assert len(result.union) == len(result.families)
+
+
+def test_planned_preset_does_not_bind_ode_parameters():
+    _require_wolfram()
+    from simplest_equation import SolveRequest
+    from simplest_equation.engine import WolframEngine
+
+    request = SolveRequest(equation="u'[z] + a2*u[z]^2 == 0", auxiliary_equation="bernoulli")
+    response = WolframEngine().run("scan_plan", request.to_payload(), request.timeout)
+    assert response["ok"], response
+    guards = " ".join(row["guard"] for row in response["plans"])
+    assert "a2" in guards and "semAux" in guards

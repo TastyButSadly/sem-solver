@@ -17,14 +17,15 @@ from typing import Any, TextIO
 from .errors import SemError
 from .models import REQUESTS
 from .solver import Solver
+from .version import __version__
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "simplest-equation"
 
 INSTRUCTIONS = (
     "Exact solutions of nonlinear ODEs/PDEs by Kudryashov's simplest-equation method (Wolfram engine). "
-    "Typical workflow: (1) sem_pole_balance if unsure about the ansatz; (2) sem_solve with a preset auxiliary "
-    "equation ('riccati', 'cubic', 'quartic', ...) and ansatz 'auto'; (3) read `families` - each has a formula, "
+    "Use sem_solve with equation alone to plan all default flows, or pass auxiliaries and relations. "
+    "Check failures, unresolved_count and runs. Read families for the formula, "
     "the parameter `conditions` under which it is valid, and a verification `status`; (4) report conditions "
     "honestly and never claim completeness beyond the chosen ansatz/auxiliary equation. Equations are written "
     "in Wolfram syntax: u''[z], D[u[x,t],{x,3}], ==, ^, Tanh[z]. Use sem_verify_solution to double-check any "
@@ -34,12 +35,27 @@ INSTRUCTIONS = (
 _READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 
 
+def _schema(name, cls):
+    schema = cls.json_schema()
+    if name in {"sem_solve", "sem_export_latex"}:
+        props = schema["properties"]
+        props["auxiliary_equation"].pop("default", None)
+        props["ansatz"].pop("default", None)
+        props["coefficients"].pop("default", None)
+        props["auxiliaries"] = {"type": "array", "minItems": 1, "items": {"type": "string"},
+                                "description": "Presets or custom ODEs. Omit for all default flows."}
+        props["relations"] = {"type": "array", "minItems": 1,
+                              "items": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+                              "description": "Pairs [expression, coefficients]. Omit to infer bases."}
+    return schema
+
+
 def _tool_list() -> list[dict[str, Any]]:
     tools = [
         {
             "name": name,
             "description": cls.DESCRIPTION,
-            "inputSchema": cls.json_schema(),
+            "inputSchema": _schema(name, cls),
             "annotations": _READ_ONLY,
         }
         for name, cls in REQUESTS.items()
@@ -75,7 +91,7 @@ class McpServer:
                 {
                     "protocolVersion": params.get("protocolVersion", PROTOCOL_VERSION),
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": SERVER_NAME, "version": "dev"},
+                    "serverInfo": {"name": SERVER_NAME, "version": __version__},
                     "instructions": INSTRUCTIONS,
                 },
             )
@@ -89,10 +105,10 @@ class McpServer:
 
     def _call_tool(self, msg_id: Any, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         if name == "sem_check_environment":
-            from .doctor import run_checks
+            from .doctor import environment_report, run_checks
 
             checks = run_checks()
-            payload = {"ok": all(c.ok for c in checks if c.required), "checks": [c.__dict__ for c in checks]}
+            payload = {"ok": all(c.ok for c in checks if c.required), **environment_report(checks)}
             return self._tool_result(msg_id, payload, is_error=not payload["ok"])
         if name not in REQUESTS:
             return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": -32602, "message": f"Unknown tool: {name}"}}

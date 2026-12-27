@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from .compact import preferred_solution_group_key
 from .formatters import get_formatter
 
 
@@ -51,6 +52,17 @@ class Result:
     data: dict[str, Any] = field(default_factory=dict)
 
     @property
+    def solution_groups(self) -> list[dict[str, Any]]:
+        """Compact formulas and joint guards, as used in the web view and report."""
+        key = preferred_solution_group_key(self.data)
+        return self.data[key] if key else []
+
+    @property
+    def normal_forms(self) -> list[dict[str, Any]]:
+        """Guarded normal forms. Each source pair indexes a run and a family (1-based)."""
+        return self.data.get("normal_forms", [])
+
+    @property
     def ok(self) -> bool:
         return bool(self.data.get("ok", False))
 
@@ -63,8 +75,38 @@ class Result:
         return str(self.data.get("status", ""))
 
     @property
+    def runs(self) -> list[dict[str, Any]]:
+        """Ordered search attempts, including failed plans and timeouts."""
+        return self.data.get("runs", [])
+
+    @property
+    def union(self) -> list[dict[str, Any]]:
+        """Groups of identical formulas with joint alternatives and source indices."""
+        if "union" in self.data:
+            return self.data["union"]
+        return ScanSummary("", [("", self)]).union
+
+    @property
+    def failures(self) -> list[str]:
+        return self.data.get("failures", [])
+
+    @property
     def families(self) -> list[Family]:
         return [Family.from_json(f) for f in self.data.get("families", []) or []]
+
+    @property
+    def verified_families(self) -> list[Family]:
+        """Only residual checks with an established nonempty local domain."""
+        return [family for family in self.families if family.status == "Verified"]
+
+    def summary(self) -> str:
+        """Short report suitable for large searches."""
+        if not self.ok:
+            return f"Failed: {self.error}"
+        return (
+            f"{self.status}: {len(self.families)} families, {len(self.verified_families)} verified, "
+            f"{self.data.get('unresolved_count', 0)} unresolved branches, {len(self.failures)} failed attempts"
+        )
 
     @property
     def latex_content(self) -> str | None:
@@ -95,10 +137,42 @@ class ScanSummary:
     equation: str
     entries: list[tuple[str, Result]] = field(default_factory=list)
 
+    log_reductions: list[dict[str, Any]] = field(default_factory=list)
+    sign_pairs: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def union(self) -> list[dict[str, Any]]:
+        """Disjoin joint guards only within identical formula, constants and verification status."""
+        groups: dict[tuple[Any, ...], dict[str, Any]] = {}
+        for run, (_, result) in enumerate(self.entries, 1):
+            if not result.ok:
+                continue
+            for f in result.families:
+                if not f.formula or f.formula == "Null":
+                    continue
+                key = (f.formula, f.integration_constants, f.status)
+                row = groups.setdefault(key, {
+                    "formula": f.formula, "constants": list(f.integration_constants),
+                    "status": f.status, "alternatives": [],
+                })
+                guard = {"conditions": f.conditions, "domain": f.domain_condition, "reality": f.reality_condition}
+                cases = row["alternatives"]
+                case = next((item for item in cases if item["guard"] == guard), None)
+                if case is None:
+                    case = {"guard": guard, "sources": []}
+                    cases.append(case)
+                case["sources"].append([run, f.index])
+        return list(groups.values())
+
+    def _labels(self):
+        for flow, result in self.entries:
+            basis = result.data.get("plan", {}).get("basis")
+            yield (f"{flow} {basis}" if basis else flow), result
+
     def to_text(self) -> str:
         lines = [f"Scan for: {self.equation}", f"{'Auxiliary':14s} {'Status':18s} {'Families':>8s} {'Unresolved':>10s}"]
         lines.append("-" * 54)
-        for preset, res in self.entries:
+        for preset, res in self._labels():
             status = res.status if res.ok else f"Error: {res.error}"
             fams = len(res.families) if res.ok else 0
             unres = int(res.data.get("unresolved_count", 0)) if res.ok else 0
@@ -107,7 +181,7 @@ class ScanSummary:
 
     def to_markdown(self) -> str:
         lines = [f"### Auxiliary Scan: `{self.equation}`", "", "| Auxiliary | Status | Families | Unresolved |", "| --- | --- | ---: | ---: |"]
-        for preset, res in self.entries:
+        for preset, res in self._labels():
             status = f"`{res.status}`" if res.ok else f"Error: {res.error}"
             fams = len(res.families) if res.ok else 0
             unres = int(res.data.get("unresolved_count", 0)) if res.ok else 0

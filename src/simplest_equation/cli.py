@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
+from .batch import DEFAULT_FLOWS
 from .errors import SemError
 from .examples import EXAMPLES
-from .models import AUX_PRESETS
+from .models import AUX_PRESETS, DEFAULT_TIME_LIMIT
 from .solver import Solver
 
 EPILOG = """\
@@ -33,7 +35,7 @@ def _common(p: argparse.ArgumentParser) -> None:
     p.add_argument("--pde", action="store_true", help="the equation is a PDE (traveling-wave reduction is automatic)")
     p.add_argument("--wave", default=None, metavar="EXPR", help='traveling-wave coordinate, e.g. "x - c0*t"')
     p.add_argument("--aux", default="riccati", metavar="NAME_OR_ODE",
-                   help="simplest equation: " + ", ".join(AUX_PRESETS) + " or a custom ODE in q[z] (default riccati)")
+                   help="one preset or custom ODE in q[z]. Presets: " + ", ".join(AUX_PRESETS))
     p.add_argument("--assume", default="True", metavar="EXPR", help='assumptions on parameters, e.g. "a != 0 && c != 0"')
     p.add_argument("--reals", action="store_true", help="look for real solutions (default: complex)")
     p.add_argument("--format", choices=["text", "markdown", "latex", "json"], default="text", dest="output_format",
@@ -50,14 +52,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = ap.add_subparsers(dest="command", metavar="<command>")
 
-    sub.add_parser("doctor", help="check the installation (Wolfram Engine, files, activation)")
+    doctor = sub.add_parser("doctor", help="check the installation (Wolfram Engine, files, activation)")
 
+    doctor.add_argument("--json", action="store_true", dest="as_json")
     p = sub.add_parser("solve", help="find exact solutions")
     _common(p)
+    p.set_defaults(aux=None)
+    p.add_argument("--checkpoint", metavar="FILE", help="save or resume this exact search")
+    resume = sub.add_parser("resume", help="restart a local checkpoint")
+    resume.add_argument("checkpoint")
+    resume.add_argument("--json", action="store_true", dest="as_json")
+    p.add_argument("--summary", action="store_true", help="print counts instead of all formulas")
+    p.add_argument("--verbose", "-v", action="store_true", help="show plans and progress on stderr")
+    p.add_argument("--flow", action="append", help="preset or auxiliary ODE, repeat for automatic search over several flows")
+    p.add_argument("--relation", action="append", nargs=2, metavar=("EXPR", "COEFFS"), help="repeat for several manual bases")
     p.add_argument("--ansatz", default="auto", help='u = F(q), e.g. "a0 + a1*q[z]"; default: chosen automatically')
     p.add_argument("--coeffs", default="", help='ansatz coefficients, e.g. "a0, a1"')
     p.add_argument("--gauge", action="store_true", help="remove redundant shift/scale freedom of *_full auxiliary equations")
-    p.add_argument("--time-limit", type=float, default=25.0, help="seconds for the solver (default 25)")
+    p.add_argument("--time-limit", type=float, default=DEFAULT_TIME_LIMIT, help="seconds per candidate (default %(default)g)")
     p.add_argument("--latex", metavar="FILE", help="also write LaTeX: FILE (standalone) and FILE-content.tex (body only)")
     p.add_argument("--logs", action="store_true", help="include solver steps and unresolved branches")
 
@@ -66,9 +78,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("scan", help="try several auxiliary presets and print a comparison table")
     _common(p)
-    p.add_argument("--auxiliaries", default="riccati,cubic,quartic,bernoulli",
+    p.set_defaults(aux=None)
+    p.add_argument("--flow", action="append", help="custom auxiliary ODE (repeat for multiple flows)")
+    p.add_argument("--auxiliaries", default=",".join(DEFAULT_FLOWS),
                    help="comma-separated list of auxiliary presets to try")
-    p.add_argument("--time-limit", type=float, default=20.0, help="seconds per preset (default 20)")
+    p.add_argument("--time-limit", type=float, default=DEFAULT_TIME_LIMIT, help="seconds per candidate (default %(default)g)")
 
     p = sub.add_parser("verify", help="check a candidate formula by substitution")
     p.add_argument("equation")
@@ -118,17 +132,29 @@ def _emit(result, as_json: bool, output_format: str = "text") -> int:
 
 def _cmd_solve(args: argparse.Namespace) -> int:
     opts = _options(args)
+    if args.verbose:
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
     need_latex = bool(args.latex) or args.output_format in ("latex", "markdown")
-    opts.update(ansatz=args.ansatz, coefficients=args.coeffs, gauge_normalize=args.gauge, time_limit=args.time_limit,
-                include_logs=args.logs, include_latex=need_latex)
-    res = Solver().solve(args.equation, **opts)
+    if args.aux is None:
+        opts.pop("auxiliary_equation")
+    if args.ansatz != "auto" or args.coeffs:
+        opts.update(ansatz=args.ansatz, coefficients=args.coeffs)
+    opts.update(auxiliaries=args.flow, relations=args.relation, gauge_normalize=args.gauge,
+                time_limit=args.time_limit, include_logs=args.logs, include_latex=need_latex)
+    res = Solver().solve(args.equation, checkpoint=args.checkpoint, **opts)
     if res.ok and args.latex:
+        if not res.latex_document or not res.latex_content:
+            print("No complete LaTeX report available. Inspect individual runs with --json.", file=sys.stderr)
+            return 1
         out = Path(args.latex)
         if res.latex_document:
             out.write_text(res.latex_document, encoding="utf-8")
         if res.latex_content:
             out.with_name(out.stem + "-content.tex").write_text(res.latex_content, encoding="utf-8")
         print(f"LaTeX written to {out} (+ {out.stem}-content.tex)\n", file=sys.stderr)
+    if args.summary and not args.as_json and args.output_format == "text":
+        print(res.summary())
+        return 0 if res.ok else 1
     return _emit(res, args.as_json, args.output_format)
 
 
@@ -143,12 +169,14 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     opts.pop("auxiliary_equation", None)
     opts["time_limit"] = args.time_limit
     presets = [p.strip() for p in args.auxiliaries.split(",") if p.strip()]
-    summary = Solver().scan(args.equation, auxiliaries=presets, **opts)
+    summary = Solver().scan(args.equation, auxiliaries=args.flow or ([args.aux] if args.aux else presets),
+                            relations="auto", **opts)
     fmt = "json" if args.as_json else args.output_format
     if fmt == "markdown":
         print(summary.to_markdown())
     elif fmt == "json":
-        print(json.dumps({p: r.data for p, r in summary.entries}, ensure_ascii=False, indent=2))
+        data = {"runs": [{"flow": p, **r.data} for p, r in summary.entries], "union": summary.union}
+        print(json.dumps(data, ensure_ascii=False, indent=2))
     else:
         print(summary.to_text())
     return 0
@@ -190,11 +218,13 @@ def _cmd_mcp_config(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_doctor(_: argparse.Namespace) -> int:
+def _cmd_doctor(args: argparse.Namespace) -> int:
     from .doctor import format_report, run_checks
 
     checks = run_checks()
-    print(format_report(checks))
+    from .doctor import environment_report
+
+    print(json.dumps(environment_report(checks), indent=2) if args.as_json else format_report(checks))
     return 0 if all(c.ok for c in checks if c.required) else 1
 
 
@@ -216,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
         handlers = {
             "doctor": _cmd_doctor,
             "solve": _cmd_solve,
+            "resume": lambda a: _emit(Solver().resume(a.checkpoint), a.as_json, "text"),
             "pole-balance": _cmd_pole,
             "scan": _cmd_scan,
             "verify": _cmd_verify,
