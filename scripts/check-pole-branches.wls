@@ -26,6 +26,3 @@ Do[
  Print[KeyTake[#,{"Formula","ParameterCondition","Conditions"}]& /@fam];
  If[!same || fam==={} || r["Unresolved"]=!={},Exit[1]],
  {i,{6,7,14}}]
-
-
-

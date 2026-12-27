@@ -10,7 +10,7 @@ VerificationTest[
   {Sinh[x],Cosh[x],Sin[x],Cos[x]}],True,TestID->"implicit-trig-denominators"]
 
 VerificationTest[Module[{a,b,x,y,t},
- SimplestEquation`Private`displayGuardParts[a==0 && b!=0 && x!=0 && -(b*x)!=0 && 
+ SimplestEquation`Private`displayGuardParts[a==0 && b!=0 && x!=0 && -(b*x)!=0 &&
    1/(Sqrt[2]*Sqrt[-b*x])!=0 && 8/b^2!=0]==={{a==0},{b!=0,x!=0}}],
  True,TestID->"combine-explicit-nonzero-factors"]
 

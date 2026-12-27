@@ -168,4 +168,3 @@ class BatchSearch:
             result.data["scope"] = row["scope"]
             row["run"] = len(summary.entries) + 1
             summary.entries.append(("log_derivative", result))
-

@@ -18,4 +18,3 @@ checks=<|
  |>;
 Print[Factor[Discriminant[p,x]]];Print[checks];
 If[!And@@Values[checks],Exit[1]];
-

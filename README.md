@@ -48,6 +48,8 @@ sem examples verify-tanh
 sem web
 ```
 
+Prebuilt wheels and source archives are available in [GitHub Releases](https://github.com/TastyButSadly/sem-solver/releases/latest).
+
 In the browser, choose **Examples → Linear equation** and click **Solve** for a short first calculation.
 
 ### Docker
