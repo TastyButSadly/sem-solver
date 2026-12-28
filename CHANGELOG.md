@@ -1,3 +1,7 @@
+# Unreleased
+
+- Add the optional "GroebnerBasis" coefficient strategy to SolveProblem and IdentityConditions in the Wolfram Language kernel. The default remains "AlgebraicFirst".
+
 # 0.6.1
 
 - Normalize rational and Weierstrass expressions before grouping solutions.

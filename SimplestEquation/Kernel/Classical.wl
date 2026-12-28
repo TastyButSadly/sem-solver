@@ -91,7 +91,7 @@ CompileConditions[chart_Association]:=Module[
 IdentityConditions[chart_Association,OptionsPattern[]]:=Module[
  {p=chart["Problem"],compiled,num,eq,source,condition,variables,constant,seed,roots,reduction=<||>,witnesses,joint,
   remainderEquations,classification,deadline,remaining,projectionTime},
- If[!MemberQ[{"AlgebraicFirst","Direct"},OptionValue["CoefficientStrategy"]],Return[Failure["UnknownCoefficientStrategy",<||>],Module]];
+ If[!MemberQ[{"AlgebraicFirst","Direct","GroebnerBasis"},OptionValue["CoefficientStrategy"]],Return[Failure["UnknownCoefficientStrategy",<||>],Module]];
  If[!(OptionValue["TimeLimit"]===Infinity || (NumericQ[OptionValue["TimeLimit"]] && OptionValue["TimeLimit"]>0)),
   Return[Failure["InvalidTimeLimit",<|"Value"->OptionValue["TimeLimit"]|>],Module]];
  deadline=AbsoluteTime[]+OptionValue["TimeLimit"];remaining[]:=Max[0.001,deadline-AbsoluteTime[]];

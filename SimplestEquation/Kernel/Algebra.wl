@@ -117,10 +117,45 @@ projectSquareWitnesses[condition_, witnesses_, polynomial_, state_] := Module[
  Or @@ Append[branches, (And @@ (# == 0 & /@ coefficients)) && (condition /. Thread[witnesses -> 0])]
 ];
 
+(* Replace only exact rational polynomial conjuncts. Keep inequalities and
+   domain tests intact, and quantify the inverse used to enforce nonzero factors. *)
+groebnerCondition[source_,vars_]:=Module[
+ {terms,polynomialQ,eq,neq,inv,polys,basis,condition,order},
+ If[vars==={}||!VectorQ[vars,Head[#]===Symbol&],Return[source]];
+ terms=If[Head[source]===And,List@@source,{source}];
+ polynomialQ[t_]:=Length[t]===2 && PolynomialQ[Subtract@@t,vars] &&
+   AllTrue[Last/@CoefficientRules[Subtract@@t,vars],MatchQ[#,_Integer|_Rational]&];
+ eq=Select[terms,Head[#]===Equal&&polynomialQ[#]&];
+ If[eq==={},Return[source]];
+ neq=Select[terms,Head[#]===Unequal&&polynomialQ[#]&];
+ polys=Subtract@@@eq;order=Reverse[vars];
+ If[neq=!={},AppendTo[polys,inv (Times@@(Subtract@@@neq))-1];PrependTo[order,inv]];
+ basis=GroebnerBasis[polys,order,MonomialOrder->DegreeReverseLexicographic];
+ If[!ListQ[basis],Return[source]];
+ condition=And@@((#==0&)/@basis);
+ If[neq=!={},condition=With[{f=condition},Exists[inv,f]]];
+ condition && And@@Complement[terms,eq]
+];
+
 coefficientReduction[equations_,seed_,assumptions_,variables_,domain_,strategy_,seconds_]:=Module[
  {deadline=AbsoluteTime[]+seconds,remaining,resolved,source,algebra,groups,realGroups={},pending={},
   answer,timing,timings=<||>,condition,discrete,discreteRules={},reducedVariables=variables,systems,reduceSystem},
  remaining[]:=Max[0.001,deadline-AbsoluteTime[]];
+ If[strategy==="GroebnerBasis",
+  (* Reduce before projecting the seed. Specializing the seed with explicit
+     equalities avoids quantifier elimination over free curve invariants. *)
+  {timing,condition}=AbsoluteTiming[TimeConstrained[Module[{base,parts,check},
+    base=Reduce[groebnerCondition[equations&&assumptions,variables],variables,domain];
+    If[!FreeQ[base,_Reduce|_Exists|_ForAll],Return[$TimedOut,Module]];
+    parts=If[Head[base]===Or,List@@base,{base}];
+    check[part_]:=Module[{terms,rules},
+      terms=If[Head[part]===And,List@@part,{part}];
+      rules=Cases[terms,HoldPattern[Equal[x_Symbol,y_]]/;MemberQ[variables,x]&&NumberQ[y]:>(x->y)];
+      part&&Resolve[seed/.rules,domain]];
+    Reduce[Or@@(check/@parts),variables,domain]],remaining[],$TimedOut]];
+  timings["GroebnerBasis"]=timing;
+  If[!FreeQ[condition,$TimedOut|$Aborted|$Failed|_Reduce|_Resolve|_Exists|_ForAll],condition=$TimedOut];
+  Return[<|"Condition"->condition,"Timings"->timings,"Variables"->variables|>,Module]];
  {timing,resolved}=AbsoluteTiming[Quiet[TimeConstrained[Resolve[seed,domain],remaining[],$TimedOut]]];
  timings["Seed"]=timing;source=equations&&assumptions&&resolved;
  If[!FreeQ[resolved,$TimedOut|$Aborted|_Resolve|_Exists|_ForAll],
